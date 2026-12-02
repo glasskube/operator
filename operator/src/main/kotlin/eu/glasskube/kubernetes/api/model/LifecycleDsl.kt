@@ -14,10 +14,6 @@ inline fun Container.lifecycle(block: LifecycleDsl.() -> Unit) {
 class LifecycleDsl {
     private val builder = LifecycleBuilder()
 
-    fun postStart(block: LifecycleHandlerDsl.() -> Unit) {
-        builder.withPostStart(block.build())
-    }
-
     fun preStop(block: LifecycleHandlerDsl.() -> Unit) {
         builder.withPreStop(block.build())
     }

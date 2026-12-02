@@ -1,17 +1,15 @@
 package eu.glasskube.operator.apps.vault
 
+import eu.glasskube.kubernetes.api.model.loggingId
 import eu.glasskube.kubernetes.client.patchOrUpdateStatus
 import eu.glasskube.operator.Labels
 import eu.glasskube.operator.api.reconciler.getSecondaryResource
 import eu.glasskube.operator.api.reconciler.informerEventSource
-import eu.glasskube.operator.apps.vault.dependent.VaultClusterRoleBinding
 import eu.glasskube.operator.apps.vault.dependent.VaultConfigMap
 import eu.glasskube.operator.apps.vault.dependent.VaultIngress
 import eu.glasskube.operator.apps.vault.dependent.VaultMinioBucket
 import eu.glasskube.operator.apps.vault.dependent.VaultPostgresBackup
 import eu.glasskube.operator.apps.vault.dependent.VaultPostgresCluster
-import eu.glasskube.operator.apps.vault.dependent.VaultRole
-import eu.glasskube.operator.apps.vault.dependent.VaultRoleBinding
 import eu.glasskube.operator.apps.vault.dependent.VaultService
 import eu.glasskube.operator.apps.vault.dependent.VaultServiceAccount
 import eu.glasskube.operator.apps.vault.dependent.VaultServiceHeadless
@@ -23,16 +21,15 @@ import eu.glasskube.operator.generic.BaseReconciler
 import eu.glasskube.operator.infra.postgres.PostgresCluster
 import eu.glasskube.operator.infra.postgres.isReady
 import eu.glasskube.operator.webhook.WebhookService
+import eu.glasskube.utils.logger
 import io.fabric8.kubernetes.api.model.Service
 import io.fabric8.kubernetes.api.model.apps.StatefulSet
-import io.fabric8.kubernetes.api.model.rbac.ClusterRoleBinding
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.api.reconciler.ControllerConfiguration
 import io.javaoperatorsdk.operator.api.reconciler.EventSourceContext
 import io.javaoperatorsdk.operator.api.reconciler.EventSourceInitializer
 import io.javaoperatorsdk.operator.api.reconciler.MaxReconciliationInterval
 import io.javaoperatorsdk.operator.api.reconciler.dependent.Dependent
-import io.javaoperatorsdk.operator.processing.event.source.informer.Mappers
 import java.util.concurrent.TimeUnit
 import kotlin.jvm.optionals.getOrDefault
 
@@ -66,24 +63,6 @@ import kotlin.jvm.optionals.getOrDefault
         ),
         Dependent(type = VaultServiceAccount::class, name = "VaultServiceAccount"),
         Dependent(
-            type = VaultRole::class,
-            name = "VaultRole",
-            reconcilePrecondition = VaultRole.ReconcilePrecondition::class
-        ),
-        Dependent(
-            type = VaultRoleBinding::class,
-            name = "VaultRoleBinding",
-            reconcilePrecondition = VaultRoleBinding.ReconcilePrecondition::class,
-            dependsOn = ["VaultRole", "VaultServiceAccount"]
-        ),
-        Dependent(
-            type = VaultClusterRoleBinding::class,
-            name = "VaultClusterRoleBinding",
-            reconcilePrecondition = VaultClusterRoleBinding.ReconcilePrecondition::class,
-            dependsOn = ["VaultServiceAccount"],
-            useEventSourceWithName = VaultReconciler.CLUSTER_ROLE_BINDING_EVENT_SOURCE
-        ),
-        Dependent(
             type = VaultStatefulSet::class,
             name = "VaultStatefulSet",
             dependsOn = ["VaultPostgresCluster", "VaultServiceAccount", "VaultServiceHeadless", "VaultConfigMap"]
@@ -115,6 +94,9 @@ class VaultReconciler(webhookService: WebhookService) :
     BaseReconciler<Vault>(webhookService), EventSourceInitializer<Vault> {
 
     override fun processReconciliation(resource: Vault, context: Context<Vault>) = with(context) {
+        if (resource.spec.autoUnseal != null) {
+            log.warn("{} sets spec.autoUnseal, which is no longer supported and is ignored", resource.loggingId)
+        }
         resource.patchOrUpdateStatus(
             VaultStatus(
                 getSecondaryResource<StatefulSet>().map { it.status?.readyReplicas ?: 0 }.getOrDefault(0),
@@ -125,10 +107,7 @@ class VaultReconciler(webhookService: WebhookService) :
 
     override fun prepareEventSources(context: EventSourceContext<Vault>) = with(context) {
         mutableMapOf(
-            SERVICE_EVENT_SOURCE to informerEventSource<Service>(SELECTOR),
-            CLUSTER_ROLE_BINDING_EVENT_SOURCE to informerEventSource<ClusterRoleBinding>(SELECTOR) {
-                withSecondaryToPrimaryMapper(Mappers.fromDefaultAnnotations())
-            }
+            SERVICE_EVENT_SOURCE to informerEventSource<Service>(SELECTOR)
         )
     }
 
@@ -136,6 +115,8 @@ class VaultReconciler(webhookService: WebhookService) :
         internal const val SELECTOR =
             "${Labels.MANAGED_BY_GLASSKUBE},${Labels.PART_OF}=${Vault.APP_NAME},${Labels.NAME}=${Vault.APP_NAME}"
         internal const val SERVICE_EVENT_SOURCE = "VaultServiceEventSource"
-        internal const val CLUSTER_ROLE_BINDING_EVENT_SOURCE = "VaultClusterRoleBindingEventSource"
+
+        @JvmStatic
+        private val log = logger()
     }
 }

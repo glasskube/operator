@@ -86,12 +86,9 @@ class VaultStatefulSet(private val configService: ConfigService) :
                 spec {
                     serviceAccountName = primary.genericResourceName
 
-                    volumes = listOfNotNull(
+                    volumes = listOf(
                         volume(CONFIG_VOLUME_NAME) { configMap(primary.genericResourceName) },
-                        volume(TLS_VOLUME_NAME) { secret(primary.tlsSecretName) },
-                        primary.spec.autoUnseal?.tlsCaSecret?.let {
-                            volume(UNSEAL_TLS_VOLUME_NAME) { secret(it.name) }
-                        }
+                        volume(TLS_VOLUME_NAME) { secret(primary.tlsSecretName) }
                     )
 
                     securityContext {
@@ -120,13 +117,11 @@ class VaultStatefulSet(private val configService: ConfigService) :
                             )
 
                             command = listOf("/bin/sh")
-                            args = listOf("-c", if (primary.spec.autoUnseal != null) runWithAuthSh else runSh)
+                            args = listOf("-c", runSh)
 
                             env {
                                 commonEnvVars(primary)
                                 postgresEnvVars(primary)
-                                serviceRegistrationEnvVars(primary)
-                                unsealEnvVars(primary)
                             }
 
                             securityContext {
@@ -144,7 +139,6 @@ class VaultStatefulSet(private val configService: ConfigService) :
                             volumeMounts {
                                 configVolumeMount()
                                 tlsVolumeMount()
-                                unsealVolumeMount(primary)
                                 auditStorageVolumeMount(primary)
                             }
 
@@ -173,25 +167,6 @@ class VaultStatefulSet(private val configService: ConfigService) :
         envVar("VAULT_PG_CONNECTION_URL", "postgres://\$(DB_USERNAME):\$(DB_PASSWORD)@\$(DB_HOST):5432/\$(DB_NAME)")
     }
 
-    private fun MutableList<EnvVar>.serviceRegistrationEnvVars(primary: Vault) {
-        if (primary.spec.serviceRegistration.enabled) {
-            envVar("VAULT_K8S_POD_NAME") { fieldRef("metadata.name") }
-            envVar("VAULT_K8S_NAMESPACE") { fieldRef("metadata.namespace") }
-        }
-    }
-
-    private fun MutableList<EnvVar>.unsealEnvVars(primary: Vault) {
-        primary.spec.autoUnseal?.apply {
-            envVar("VAULT_ADDR", address)
-            tlsCaSecret?.let { envVar("VAULT_CACERT", "$UNSEAL_TLS_VOLUME_DIR/${it.key}") }
-            envVar("VAULT_TRANSIT_SEAL_MOUNT_PATH", mountPath)
-            envVar("AUTH_PATH", authPath)
-            val defaultKeyAndRoleName = "${primary.namespace}.${primary.metadata.name}"
-            envVar("VAULT_TRANSIT_SEAL_KEY_NAME", keyName ?: defaultKeyAndRoleName)
-            envVar("AUTH_ROLE_NAME", roleName ?: defaultKeyAndRoleName)
-        }
-    }
-
     private fun MutableList<VolumeMount>.configVolumeMount() {
         volumeMount {
             name = CONFIG_VOLUME_NAME
@@ -208,17 +183,6 @@ class VaultStatefulSet(private val configService: ConfigService) :
         }
     }
 
-    private fun MutableList<VolumeMount>.unsealVolumeMount(primary: Vault) {
-        primary.spec.autoUnseal?.tlsCaSecret?.let {
-            volumeMount {
-                name = UNSEAL_TLS_VOLUME_NAME
-                mountPath = "$UNSEAL_TLS_VOLUME_DIR/${it.key}"
-                subPath = it.key
-                readOnly = true
-            }
-        }
-    }
-
     private fun MutableList<VolumeMount>.auditStorageVolumeMount(primary: Vault) {
         if (primary.spec.auditStorage.enabled) {
             volumeMount {
@@ -229,7 +193,6 @@ class VaultStatefulSet(private val configService: ConfigService) :
     }
 
     private val runSh by resourceProperty()
-    private val runWithAuthSh by resourceProperty()
 
     companion object {
         private const val CONFIG_VOLUME_NAME = "config"
@@ -237,8 +200,6 @@ class VaultStatefulSet(private val configService: ConfigService) :
         const val CONFIG_FILE_NAME = "config.hcl"
         private const val AUDIT_VOLUME_NAME = "audit"
         private const val AUDIT_VOLUME_DIR = "/vault/audit"
-        private const val UNSEAL_TLS_VOLUME_NAME = "unseal"
-        private const val UNSEAL_TLS_VOLUME_DIR = "/glasskube/unseal/"
         private const val TLS_VOLUME_NAME = "tls"
         private const val TLS_VOLUME_DIR = "/glasskube/tls"
     }

@@ -1,7 +1,6 @@
 package eu.glasskube.operator.apps.vault
 
 import com.fasterxml.jackson.annotation.JsonIgnore
-import eu.glasskube.kubernetes.api.model.namespace
 import eu.glasskube.operator.Labels
 import eu.glasskube.operator.apps.common.backup.ResourceWithBackups
 import eu.glasskube.operator.apps.common.database.ResourceWithDatabaseSpec
@@ -53,6 +52,4 @@ internal val Vault.serviceName get() = genericResourceName
 internal val Vault.headlessServiceName get() = "$genericResourceName-headless"
 internal val Vault.tlsSecretName get() = "$genericResourceName-tls"
 internal val Vault.databaseBackupBucketName get() = "$genericResourceName-backup"
-internal val Vault.clusterRoleBindingName get() = "$namespace:$genericResourceName-auth-delegator"
-
 internal val Vault.appImage get() = "hashicorp/${Vault.APP_NAME}:${spec.version}"

@@ -24,6 +24,7 @@ data class VaultSpec(
     val replicas: Int = 3,
     val ui: UiSpec = UiSpec(),
     val resources: ResourceRequirements = defaultResourceRequirements,
+    // serviceRegistration and autoUnseal are ignored, only kept so the generated CRD schema stays unchanged.
     val serviceRegistration: ServiceRegistrationSpec = ServiceRegistrationSpec(),
     @field:Nullable
     val autoUnseal: AutoUnsealSpec?,
