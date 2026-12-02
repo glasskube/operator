@@ -1,6 +1,5 @@
 package eu.glasskube.operator.apps.nextcloud
 
-import eu.glasskube.kubernetes.api.model.apps.isReady
 import eu.glasskube.kubernetes.client.patchOrUpdateStatus
 import eu.glasskube.operator.Labels
 import eu.glasskube.operator.api.reconciler.getSecondaryResource
@@ -23,6 +22,7 @@ import eu.glasskube.operator.apps.nextcloud.dependent.NextcloudVeleroSchedule
 import eu.glasskube.operator.apps.nextcloud.dependent.NextcloudVeleroSecret
 import eu.glasskube.operator.apps.nextcloud.dependent.NextcloudVolume
 import eu.glasskube.operator.generic.BaseReconciler
+import eu.glasskube.operator.generic.condition.isReady
 import eu.glasskube.operator.infra.postgres.PostgresCluster
 import eu.glasskube.operator.infra.postgres.isReady
 import eu.glasskube.operator.webhook.WebhookService
