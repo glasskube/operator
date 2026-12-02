@@ -30,6 +30,7 @@ import io.javaoperatorsdk.operator.api.reconciler.EventSourceContext
 import io.javaoperatorsdk.operator.api.reconciler.EventSourceInitializer
 import io.javaoperatorsdk.operator.api.reconciler.MaxReconciliationInterval
 import io.javaoperatorsdk.operator.api.reconciler.dependent.Dependent
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import kotlin.jvm.optionals.getOrDefault
 
@@ -93,8 +94,10 @@ import kotlin.jvm.optionals.getOrDefault
 class VaultReconciler(webhookService: WebhookService) :
     BaseReconciler<Vault>(webhookService), EventSourceInitializer<Vault> {
 
+    private val autoUnsealWarned = ConcurrentHashMap.newKeySet<String>()
+
     override fun processReconciliation(resource: Vault, context: Context<Vault>) = with(context) {
-        if (resource.spec.autoUnseal != null) {
+        if (resource.spec.autoUnseal != null && autoUnsealWarned.add(resource.metadata.uid)) {
             log.warn("{} sets spec.autoUnseal, which is no longer supported and is ignored", resource.loggingId)
         }
         resource.patchOrUpdateStatus(
