@@ -1,6 +1,7 @@
 package eu.glasskube.operator.apps.nextcloud.dependent
 
 import eu.glasskube.kubernetes.api.model.apps.deployment
+import eu.glasskube.kubernetes.api.model.apps.isReady
 import eu.glasskube.kubernetes.api.model.apps.selector
 import eu.glasskube.kubernetes.api.model.apps.spec
 import eu.glasskube.kubernetes.api.model.apps.strategyRecreate
@@ -38,15 +39,17 @@ import eu.glasskube.operator.apps.nextcloud.resourceLabelSelector
 import eu.glasskube.operator.apps.nextcloud.resourceLabels
 import eu.glasskube.operator.apps.nextcloud.volumeName
 import eu.glasskube.operator.config.ConfigService
-import eu.glasskube.operator.generic.condition.DeploymentReadyCondition
 import io.fabric8.kubernetes.api.model.HTTPHeader
 import io.fabric8.kubernetes.api.model.Quantity
 import io.fabric8.kubernetes.api.model.apps.Deployment
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.api.reconciler.ResourceIDMatcherDiscriminator
+import io.javaoperatorsdk.operator.api.reconciler.dependent.DependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
+import io.javaoperatorsdk.operator.processing.dependent.workflow.Condition
 import io.javaoperatorsdk.operator.processing.event.ResourceID
+import kotlin.jvm.optionals.getOrDefault
 
 @KubernetesDependent(
     labelSelector = NextcloudReconciler.SELECTOR,
@@ -55,7 +58,16 @@ import io.javaoperatorsdk.operator.processing.event.ResourceID
 class NextcloudDeployment(private val configService: ConfigService) :
     CRUDKubernetesDependentResource<Deployment, Nextcloud>(Deployment::class.java) {
 
-    class ReadyPostCondition : DeploymentReadyCondition<Nextcloud>()
+    class ReadyPostCondition : Condition<Deployment, Nextcloud> {
+        override fun isMet(
+            dependentResource: DependentResource<Deployment, Nextcloud>,
+            primary: Nextcloud,
+            context: Context<Nextcloud>
+        ): Boolean =
+            dependentResource.getSecondaryResource(primary, context)
+                .map { deployment -> deployment.isReady }
+                .getOrDefault(false)
+    }
 
     internal class Discriminator : ResourceIDMatcherDiscriminator<Deployment, Nextcloud>({
         ResourceID(it.genericResourceName, it.namespace)
