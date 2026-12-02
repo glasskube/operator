@@ -95,13 +95,10 @@ In both annotation settings, `${primary.metadata.name}` and `${primary.metadata.
 
 - Gitea [`go-gitea/gitea`](https://github.com/go-gitea/gitea)
 - GitLab [`gitlab.com/gitlab-org/gitlab`](https://gitlab.com/gitlab-org/gitlab)
-- GlitchTip [`gitlab.com/glitchtip/glitchtip`](https://gitlab.com/glitchtip) **(deprecated, see [#714](https://github.com/glasskube/operator/issues/714))**
 - Keycloak [`keycloak/keycloak`](https://github.com/keycloak/keycloak)
 - Matomo [`matomo-org/matomo`](https://github.com/matomo-org/matomo)
 - Metabase [`metabase/metabase`](https://github.com/metabase/metabase)
 - Nextcloud [`nextcloud/server`](https://github.com/nextcloud/server)
-- Odoo [`odoo/odoo`](https://github.com/odoo/odoo) **(deprecated, see [#714](https://github.com/glasskube/operator/issues/714))**
-- Plane [`makeplane/plane`](https://github.com/makeplane/plane) **(deprecated, see [#714](https://github.com/glasskube/operator/issues/714))**
 - Vault [`hashicorp/vault`](https://github.com/hashicorp/vault)
 
 If the tool you need isn't listed, [open an issue](https://github.com/glasskube/operator/issues/new).
