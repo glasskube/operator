@@ -1,13 +1,11 @@
 package eu.glasskube.kubernetes.api.model.apps
 
 import eu.glasskube.kubernetes.api.annotation.KubernetesDslMarker
-import eu.glasskube.kubernetes.api.model.apps.RollingUpdateStatefulSetStrategyDsl.Companion.build
 import io.fabric8.kubernetes.api.model.LabelSelector
 import io.fabric8.kubernetes.api.model.PersistentVolumeClaim
 import io.fabric8.kubernetes.api.model.PodTemplateSpec
 import io.fabric8.kubernetes.api.model.apps.StatefulSetSpec
 import io.fabric8.kubernetes.api.model.apps.StatefulSetSpecBuilder
-import io.fabric8.kubernetes.api.model.apps.StatefulSetUpdateStrategy
 
 @KubernetesDslMarker
 class StatefulSetSpecDsl private constructor() {
@@ -25,23 +23,8 @@ class StatefulSetSpecDsl private constructor() {
         builder.withReplicas(replicas)
     }
 
-    fun updateStrategyOnDelete() {
-        builder.withUpdateStrategy(StatefulSetUpdateStrategy(null, "OnDelete"))
-    }
-
-    fun updateStrategyRollingUpdate(block: RollingUpdateStatefulSetStrategyDsl.() -> Unit) {
-        builder.withUpdateStrategy(StatefulSetUpdateStrategy(block.build(), "RollingUpdate"))
-    }
-
     fun volumeClaimTemplates(block: VolumeClaimTemplatesDsl.() -> Unit) {
         VolumeClaimTemplatesDsl().apply(block)
-    }
-
-    fun persistentVolumeClaimRetentionPolicy(whenScaled: String? = null, whenDeleted: String? = null) {
-        builder.editPersistentVolumeClaimRetentionPolicy()
-            .withWhenScaled(whenScaled)
-            .withWhenDeleted(whenDeleted)
-            .endPersistentVolumeClaimRetentionPolicy()
     }
 
     fun template(block: PodTemplateSpec.() -> Unit) {

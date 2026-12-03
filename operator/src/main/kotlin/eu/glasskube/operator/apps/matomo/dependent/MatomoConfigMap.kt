@@ -51,11 +51,6 @@ class MatomoConfigMap : CRUDKubernetesDependentResource<ConfigMap, Matomo>(Confi
 
     private val initSh get() = resourceAsString("init.sh")
     private val installSh get() = resourceAsString("install.sh")
-    private val Matomo.archiveCron
-        get() = replaceHost(this@MatomoConfigMap.resourceAsString("cron"), this)
-
-    private fun replaceHost(cron: String, primary: Matomo) = cron.replace("%HOST%", primary.spec.host!!)
-
     companion object {
         @JvmStatic
         private val log = logger()

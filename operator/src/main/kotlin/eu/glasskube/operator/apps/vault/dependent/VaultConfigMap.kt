@@ -24,15 +24,11 @@ class VaultConfigMap : CRUDKubernetesDependentResource<ConfigMap, Vault>(ConfigM
         data = mapOf(
             VaultStatefulSet.CONFIG_FILE_NAME to listOfNotNull(
                 baseConfigHcl,
-                primary.spec.serviceRegistration.takeIf { it.enabled }?.let { serviceRegistrationHcl },
-                primary.spec.autoUnseal?.let { transitSealHcl },
                 primary.spec.ui.takeIf { it.enabled }?.let { uiHcl }
             ).joinToString("\n")
         )
     }
 
     private val baseConfigHcl by resourceProperty()
-    private val serviceRegistrationHcl by resourceProperty()
-    private val transitSealHcl by resourceProperty()
     private val uiHcl by resourceProperty()
 }
