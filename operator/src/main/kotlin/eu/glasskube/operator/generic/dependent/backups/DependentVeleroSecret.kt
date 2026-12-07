@@ -3,8 +3,8 @@ package eu.glasskube.operator.generic.dependent.backups
 import eu.glasskube.kubernetes.api.model.metadata
 import eu.glasskube.kubernetes.api.model.namespace
 import eu.glasskube.kubernetes.api.model.secret
+import eu.glasskube.operator.Environment
 import eu.glasskube.operator.apps.common.backup.ResourceWithBackups
-import eu.glasskube.operator.boot.VeleroProperties
 import eu.glasskube.utils.decodeBase64
 import eu.glasskube.utils.encodeBase64
 import io.fabric8.kubernetes.api.model.HasMetadata
@@ -13,7 +13,6 @@ import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.api.reconciler.ResourceIDMatcherDiscriminator
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDNoGCKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.event.ResourceID
-import org.springframework.beans.factory.annotation.Autowired
 
 abstract class DependentVeleroSecret<P> :
     CRUDNoGCKubernetesDependentResource<Secret, P>(Secret::class.java), BackupDependentResource<P>
@@ -21,12 +20,9 @@ abstract class DependentVeleroSecret<P> :
 
     abstract class Discriminator<P> :
         ResourceIDMatcherDiscriminator<Secret, P>({
-            ResourceID(it.velero.resourceNameWithNamespace, VeleroProperties.INSTANCE.namespace)
+            ResourceID(it.velero.resourceNameWithNamespace, Environment.VELERO_NAMESPACE)
         })
         where P : HasMetadata, P : ResourceWithBackups
-
-    @Autowired
-    private lateinit var veleroProperties: VeleroProperties
 
     private fun getAwsCredentialsFile(primary: P, context: Context<P>): String {
         val backupSpec = primary.getSpec().requireBackups()
@@ -49,7 +45,7 @@ abstract class DependentVeleroSecret<P> :
     override fun desired(primary: P, context: Context<P>) = secret {
         metadata {
             name(primary.velero.resourceNameWithNamespace)
-            namespace(veleroProperties.namespace)
+            namespace(Environment.VELERO_NAMESPACE)
             labels(primary.velero.resourceLabels)
         }
         data = mapOf(

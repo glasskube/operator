@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class OperatorConfigTest {
-    private val serialization = KubernetesSerialization(OperatorConfig().objectMapper(), true)
+    private val serialization = KubernetesSerialization(OperatorConfig.objectMapper(), true)
 
     @Test
     fun `clone keeps managedFields`() {
