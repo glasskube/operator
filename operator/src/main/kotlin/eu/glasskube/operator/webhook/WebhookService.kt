@@ -12,11 +12,9 @@ import io.javaoperatorsdk.operator.api.reconciler.UpdateControl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.internal.closeQuietly
-import org.springframework.stereotype.Component
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-@Component
 class WebhookService(
     private val okHttpClient: OkHttpClient,
     private val objectMapper: ObjectMapper

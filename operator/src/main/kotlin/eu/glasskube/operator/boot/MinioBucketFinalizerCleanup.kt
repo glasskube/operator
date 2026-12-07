@@ -6,13 +6,11 @@ import eu.glasskube.operator.infra.minio.MinioBucket
 import eu.glasskube.utils.logger
 import io.fabric8.kubernetes.client.KubernetesClient
 import io.javaoperatorsdk.operator.ReconcilerUtils
-import org.springframework.stereotype.Component
 
 /**
  * Removes the finalizer of the former MinioBucket reconciler.
  * Without a controller handling it, MinioBucket objects would never finish deleting.
  */
-@Component
 class MinioBucketFinalizerCleanup(private val kubernetesClient: KubernetesClient) {
     private val finalizer = ReconcilerUtils.getDefaultFinalizerName(MinioBucket::class.java)
 

@@ -14,48 +14,32 @@ import io.fabric8.kubernetes.client.KubernetesClientBuilder
 import io.fabric8.kubernetes.client.utils.KubernetesSerialization
 import io.javaoperatorsdk.operator.Operator
 import io.javaoperatorsdk.operator.RegisteredController
-import io.javaoperatorsdk.operator.api.config.ConfigurationServiceOverrider
 import io.javaoperatorsdk.operator.api.config.ControllerConfigurationOverrider
 import io.javaoperatorsdk.operator.api.reconciler.Constants
 import io.javaoperatorsdk.operator.api.reconciler.Reconciler
-import okhttp3.OkHttpClient
-import org.springframework.context.annotation.Bean
-import org.springframework.context.annotation.Configuration
-import java.security.SecureRandom
-import java.util.Random
-import java.util.function.Consumer
 
-@Configuration
-class OperatorConfig {
-    @Bean
+object OperatorConfig {
+    private val log = logger()
+
     fun objectMapper(): ObjectMapper =
         jsonMapper {
             configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
             addModule(kotlinModule { enable(KotlinFeature.NullIsSameAsDefault) })
         }
 
-    @Bean(destroyMethod = "close")
     fun kubernetesClient(objectMapper: ObjectMapper): KubernetesClient =
         KubernetesClientBuilder()
             .withKubernetesSerialization(KubernetesSerialization(objectMapper, true))
             .build()
 
-    @Bean
-    fun configurationServiceOverrider(
+    fun operator(
         kubernetesClient: KubernetesClient,
-        dependentResourceFactory: InjectionAwareDependentResourceFactory
-    ): Consumer<ConfigurationServiceOverrider> = Consumer {
+        dependentResourceFactory: InjectingDependentResourceFactory,
+        reconcilers: List<Reconciler<*>>
+    ) = Operator {
         it.withKubernetesClient(kubernetesClient)
         it.withDependentResourceFactory(dependentResourceFactory)
-    }
-
-    @Bean(destroyMethod = "stop")
-    fun operator(
-        configurationServiceOverrider: Consumer<ConfigurationServiceOverrider>,
-        reconcilers: List<Reconciler<*>>,
-        minioBucketFinalizerCleanup: MinioBucketFinalizerCleanup
-    ) = Operator(configurationServiceOverrider).apply {
-        minioBucketFinalizerCleanup.run()
+    }.apply {
         reconcilers.forEach {
             if (it !is HasRegistrationCondition || it.isRegistrationEnabled) {
                 registerForNamespaceOrCluster(it)
@@ -69,15 +53,7 @@ class OperatorConfig {
                 )
             }
         }
-        start()
     }
-
-    @Bean
-    fun random(): Random =
-        SecureRandom.getInstanceStrong()
-
-    @Bean
-    fun okHttpClient(): OkHttpClient = OkHttpClient()
 
     private fun <T : HasMetadata> Operator.registerForNamespaceOrCluster(reconciler: Reconciler<T>): RegisteredController<T> =
         register(reconciler) { it.settingNamespaceFromEnv() }
@@ -90,9 +66,4 @@ class OperatorConfig {
                 else -> settingNamespace(namespace)
             }
         }
-
-    companion object {
-        @JvmStatic
-        private val log = logger()
-    }
 }
