@@ -8,6 +8,7 @@ object Environment {
     val MANAGE_CURRENT_NAMESPACE by EnvProperty()
     val NAMESPACE by EnvProperty("glasskube-system")
     val MINIO_HOST_NAME by EnvProperty("glasskube-minio")
+    val VELERO_NAMESPACE by EnvProperty("velero")
 
     private class EnvProperty(private val defaultValue: String? = null) : ReadOnlyProperty<Any, String?> {
         override fun getValue(thisRef: Any, property: KProperty<*>): String? =

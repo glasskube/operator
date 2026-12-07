@@ -1,37 +1,46 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
-import org.springframework.boot.gradle.tasks.bundling.BootBuildImage
 
 plugins {
+    application
     kotlin("jvm") version "2.0.21"
     kotlin("kapt") version "2.0.21"
-    kotlin("plugin.spring") version "2.0.21"
     id("org.jlleitschuh.gradle.ktlint") version "12.3.0"
     id("com.gorylenko.gradle-git-properties") version "4.0.1"
-    id("org.springframework.boot") version "3.5.16"
-    id("io.spring.dependency-management") version "1.1.7"
 }
 
 group = "eu.glasskube.operator"
 
 val javaOperatorVersion: String by project
 val fabric8Version: String by project
+val jacksonVersion: String by project
 val bouncyCastleVersion: String by project
 val okhttpVersion: String by project
+val logbackVersion: String by project
+val junitVersion: String by project
+val mockitoVersion: String by project
 
 dependencies {
-    implementation("org.springframework.boot:spring-boot-starter")
-
     // Overrides the fabric8 version of the operator framework, Jackson 2.19+ requires fabric8 6.14.0 or newer
     implementation(platform("io.fabric8:kubernetes-client-bom:$fabric8Version"))
+    implementation(platform("com.fasterxml.jackson:jackson-bom:$jacksonVersion"))
     implementation("io.javaoperatorsdk", "operator-framework", javaOperatorVersion)
     implementation("com.fasterxml.jackson.module", "jackson-module-kotlin")
     implementation("org.bouncycastle", "bcpkix-jdk15to18", bouncyCastleVersion)
     implementation("com.squareup.okhttp3", "okhttp", okhttpVersion)
     implementation("io.fabric8", "generator-annotations", fabric8Version)
     kapt("io.fabric8", "crd-generator-apt", fabric8Version)
+    runtimeOnly("ch.qos.logback", "logback-classic", logbackVersion)
 
-    testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation(platform("org.junit:junit-bom:$junitVersion"))
+    testImplementation("org.junit.jupiter", "junit-jupiter")
+    testImplementation("org.mockito", "mockito-core", mockitoVersion)
+    testRuntimeOnly("org.junit.platform", "junit-platform-launcher")
+}
+
+application {
+    mainClass.set("eu.glasskube.operator.OperatorApplicationKt")
+    applicationDefaultJvmArgs = listOf("-XX:MaxRAMPercentage=50")
 }
 
 java {
@@ -49,26 +58,6 @@ tasks.withType<KotlinCompile> {
 
 tasks.test {
     useJUnitPlatform()
-}
-
-// https://docs.spring.io/spring-boot/docs/current/gradle-plugin/reference/htmlsingle/
-tasks.named<BootBuildImage>("bootBuildImage") {
-    imageName.set("glasskube/operator")
-    tags.add("glasskube/operator:$version")
-    builder.set("paketobuildpacks/builder-jammy-base") // https://paketo.io/docs/reference/builders-reference/
-    runImage.set("paketobuildpacks/run-jammy-base")
-    environment.set(
-        environment.get() + mapOf(
-            "BP_JVM_VERSION" to "17",
-            "BP_SPRING_CLOUD_BINDINGS_DISABLED" to "true"
-        )
-    )
-    docker {
-        publishRegistry {
-            username.set(System.getenv("DOCKERHUB_USERNAME"))
-            password.set(System.getenv("DOCKERHUB_TOKEN"))
-        }
-    }
 }
 
 gitProperties {
@@ -113,10 +102,24 @@ tasks.register("installCrd", Exec::class) {
     )
 }
 
+tasks.register("buildImage", Exec::class) {
+    group = "build"
+    description = "Builds the container image with the local docker daemon"
+    dependsOn("installDist")
+    workingDir = rootProject.projectDir
+    commandLine(
+        "docker",
+        "build",
+        "--tag",
+        "glasskube/operator:$version",
+        "."
+    )
+}
+
 tasks.register("loadImage", Exec::class) {
     group = "kubernetes"
     description = "Loads the locally built container image into the minikube daemon"
-    dependsOn("bootBuildImage")
+    dependsOn("buildImage")
     commandLine(
         "minikube",
         "image",
