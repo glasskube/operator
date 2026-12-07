@@ -23,6 +23,7 @@ import io.fabric8.kubernetes.api.model.Quantity
 import io.fabric8.kubernetes.api.model.ResourceRequirements
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
+import kotlin.jvm.optionals.getOrNull
 
 abstract class DependentPostgresCluster<P>(
     override val postgresNameMapper: PostgresNameMapper<P>,
@@ -49,9 +50,19 @@ abstract class DependentPostgresCluster<P>(
             BackupSpecBackupConfigurationProvider { defaultBackupRetentionPolicy },
             MinioBucketBackupConfigurationProvider(
                 { primary, context -> backupBucketInfoProvider.getMinioBucketInfo(primary, context) },
-                { defaultBackupRetentionPolicy }
+                { defaultBackupRetentionPolicy ?: MINIO_BACKUP_RETENTION_POLICY }
             )
         )
+
+    private fun P.getWalStorage(context: Context<P>): StorageConfiguration? =
+        if (shouldHaveWalStorage(getSecondaryResource(this, context).getOrNull())) {
+            StorageConfiguration(
+                storageClass = getSpec().database.storage?.storageClass ?: defaultStorageClass,
+                size = WAL_STORAGE_SIZE
+            )
+        } else {
+            null
+        }
 
     override fun desired(primary: P, context: Context<P>) = postgresCluster {
         metadata {
@@ -73,9 +84,22 @@ abstract class DependentPostgresCluster<P>(
                 storageClass = primary.getSpec().database.storage?.storageClass ?: primary.defaultStorageClass,
                 size = primary.getSpec().database.storage?.size ?: primary.defaultStorageSize
             ),
+            walStorage = primary.getWalStorage(context),
             backup = backupConfigurationProvider.getBackupConfiguration(primary, context),
             monitoring = MonitoringConfiguration(enablePodMonitor = true),
             resources = primary.databaseResources
         )
     }
+
+    companion object {
+        private const val MINIO_BACKUP_RETENTION_POLICY = "14d"
+        private const val WAL_STORAGE_SIZE = "5Gi"
+    }
 }
+
+/**
+ * Only new clusters get a dedicated WAL volume.
+ * CNPG can't remove it again once added, and adding it to an existing cluster restarts all instances.
+ */
+internal fun shouldHaveWalStorage(existing: PostgresCluster?) =
+    existing == null || existing.spec?.walStorage != null

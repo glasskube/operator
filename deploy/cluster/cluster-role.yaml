@@ -25,7 +25,7 @@ rules:
     resources:
       - miniobuckets
     verbs:
-      - create
+      - delete
   - apiGroups:
       - apps
     resources:
