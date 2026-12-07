@@ -1,9 +1,9 @@
 package eu.glasskube.utils
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody
 import okio.BufferedSink
+import tools.jackson.databind.ObjectMapper
 
 private val MEDIA_TYPE_JSON = "application/json".toMediaType()
 

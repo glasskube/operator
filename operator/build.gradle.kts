@@ -30,15 +30,16 @@ val junitVersion: String by project
 val mockitoVersion: String by project
 
 configurations.all {
-    // The operator framework brings the JDK HTTP client, fabric8 7 would add Vert.x on top
-    exclude("io.fabric8", "kubernetes-httpclient-vertx")
+    // Use the JDK HTTP client instead of the Vert.x 5 default of fabric8 8
+    exclude("io.fabric8", "kubernetes-httpclient-vertx-5")
 }
 
 dependencies {
     implementation(platform("io.fabric8:kubernetes-client-bom:$fabric8Version"))
-    implementation(platform("com.fasterxml.jackson:jackson-bom:$jacksonVersion"))
+    implementation(platform("tools.jackson:jackson-bom:$jacksonVersion"))
     implementation("io.javaoperatorsdk", "operator-framework", javaOperatorVersion)
-    implementation("com.fasterxml.jackson.module", "jackson-module-kotlin")
+    implementation("io.fabric8", "kubernetes-httpclient-jdk")
+    implementation("tools.jackson.module", "jackson-module-kotlin")
     implementation("org.bouncycastle", "bcpkix-jdk15to18", bouncyCastleVersion)
     implementation("com.squareup.okhttp3", "okhttp", okhttpVersion)
     implementation("io.fabric8", "generator-annotations")

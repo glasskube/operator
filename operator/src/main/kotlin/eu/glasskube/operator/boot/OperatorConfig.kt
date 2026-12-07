@@ -1,10 +1,5 @@
 package eu.glasskube.operator.boot
 
-import com.fasterxml.jackson.databind.DeserializationFeature
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.KotlinFeature
-import com.fasterxml.jackson.module.kotlin.jsonMapper
-import com.fasterxml.jackson.module.kotlin.kotlinModule
 import eu.glasskube.operator.Environment
 import eu.glasskube.operator.api.reconciler.HasRegistrationCondition
 import eu.glasskube.utils.logger
@@ -17,16 +12,22 @@ import io.javaoperatorsdk.operator.RegisteredController
 import io.javaoperatorsdk.operator.api.config.ControllerConfigurationOverrider
 import io.javaoperatorsdk.operator.api.reconciler.Constants
 import io.javaoperatorsdk.operator.api.reconciler.Reconciler
+import tools.jackson.databind.DeserializationFeature
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.json.JsonMapper
+import tools.jackson.module.kotlin.KotlinFeature
+import tools.jackson.module.kotlin.kotlinModule
 import java.time.Duration
 
 object OperatorConfig {
     private val log = logger()
 
+    // Jackson 3 defaults would e.g. reject null for primitives instead of applying the Kotlin default
     fun objectMapper(): ObjectMapper =
-        jsonMapper {
-            configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
-            addModule(kotlinModule { enable(KotlinFeature.NullIsSameAsDefault) })
-        }
+        JsonMapper.builderWithJackson2Defaults()
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+            .addModule(kotlinModule { enable(KotlinFeature.NullIsSameAsDefault) })
+            .build()
 
     fun kubernetesClient(objectMapper: ObjectMapper): KubernetesClient =
         KubernetesClientBuilder()

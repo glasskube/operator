@@ -18,6 +18,7 @@ spec:
           spec:
             properties:
               concurrency:
+                format: "int32"
                 type: "integer"
               gitlab:
                 properties:
