@@ -71,7 +71,8 @@ import kotlin.jvm.optionals.getOrDefault
         Dependent(
             type = VaultPostgresBackup::class,
             name = "VaultPostgresBackup",
-            dependsOn = ["VaultPostgresCluster"]
+            dependsOn = ["VaultPostgresCluster"],
+            reconcilePrecondition = VaultPostgresBackup.ReconcilePrecondition::class
         ),
         Dependent(
             type = VaultVeleroSecret::class,

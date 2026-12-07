@@ -59,7 +59,8 @@ import io.javaoperatorsdk.operator.processing.event.source.informer.Mappers
         Dependent(
             type = GiteaPostgresBackup::class,
             name = "GiteaPostgresBackup",
-            dependsOn = ["GiteaPostgresCluster"]
+            dependsOn = ["GiteaPostgresCluster"],
+            reconcilePrecondition = GiteaPostgresBackup.ReconcilePrecondition::class
         ),
         Dependent(
             type = GiteaConfigMap::class,

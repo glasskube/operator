@@ -11,6 +11,10 @@ rules:
       - watch
       - patch
       - update
+  - apiGroups: [ glasskube.eu ]
+    resources: [ miniobuckets ]
+    verbs:
+      - delete
   - apiGroups: [ apps ]
     resources: [ deployments ]
     verbs:
