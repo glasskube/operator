@@ -1,6 +1,6 @@
 package eu.glasskube.operator.apps.metabase
 
-import eu.glasskube.kubernetes.client.patchOrUpdateStatus
+import eu.glasskube.kubernetes.client.patchStatusIfChanged
 import eu.glasskube.operator.Labels
 import eu.glasskube.operator.api.reconciler.getSecondaryResource
 import eu.glasskube.operator.api.reconciler.informerEventSource
@@ -23,13 +23,12 @@ import eu.glasskube.operator.webhook.WebhookService
 import io.fabric8.kubernetes.api.model.Secret
 import io.fabric8.kubernetes.api.model.apps.Deployment
 import io.javaoperatorsdk.operator.api.reconciler.Context
-import io.javaoperatorsdk.operator.api.reconciler.ControllerConfiguration
 import io.javaoperatorsdk.operator.api.reconciler.EventSourceContext
-import io.javaoperatorsdk.operator.api.reconciler.EventSourceInitializer
+import io.javaoperatorsdk.operator.api.reconciler.Workflow
 import io.javaoperatorsdk.operator.api.reconciler.dependent.Dependent
 import io.javaoperatorsdk.operator.processing.event.source.informer.Mappers
 
-@ControllerConfiguration(
+@Workflow(
     dependents = [
         Dependent(
             type = MetabaseSecret::class,
@@ -96,10 +95,10 @@ import io.javaoperatorsdk.operator.processing.event.source.informer.Mappers
     ]
 )
 class MetabaseReconciler(webhookService: WebhookService) :
-    BaseReconciler<Metabase>(webhookService), EventSourceInitializer<Metabase> {
+    BaseReconciler<Metabase>(webhookService) {
 
     override fun processReconciliation(resource: Metabase, context: Context<Metabase>) = with(context) {
-        resource.patchOrUpdateStatus(
+        resource.patchStatusIfChanged(
             MetabaseStatus(
                 getSecondaryResource<Deployment>().map { it.status?.readyReplicas ?: 0 }.orElse(0),
                 getSecondaryResource<PostgresCluster>().map { it.status?.readyInstances?.let { it > 0 } }.orElse(false)
@@ -108,12 +107,12 @@ class MetabaseReconciler(webhookService: WebhookService) :
     }
 
     override fun prepareEventSources(context: EventSourceContext<Metabase>) = with(context) {
-        mutableMapOf(
-            SECRET_EVENT_SOURCE to informerEventSource<Secret>(SELECTOR) {
+        listOf(
+            informerEventSource<Secret, _>(SECRET_EVENT_SOURCE, SELECTOR) {
                 withSecondaryToPrimaryMapper(
                     CompositeSecondaryToPrimaryMapper(
-                        Mappers.fromOwnerReference(),
-                        Mappers.fromDefaultAnnotations()
+                        Mappers.fromOwnerReferences(primaryResourceClass),
+                        Mappers.fromDefaultAnnotations(primaryResourceClass)
                     )
                 )
             }

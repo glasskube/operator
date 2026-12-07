@@ -19,7 +19,6 @@ import eu.glasskube.operator.webhook.WebhookService
 import okhttp3.OkHttpClient
 import org.slf4j.LoggerFactory
 import java.security.SecureRandom
-import java.time.Duration
 import kotlin.system.exitProcess
 
 private val log = LoggerFactory.getLogger("eu.glasskube.operator.OperatorApplication")
@@ -61,6 +60,6 @@ private fun startOperator() {
             VaultReconciler(webhookService)
         )
     )
-    operator.installShutdownHook(Duration.ofSeconds(30))
+    operator.installShutdownHook()
     operator.start()
 }

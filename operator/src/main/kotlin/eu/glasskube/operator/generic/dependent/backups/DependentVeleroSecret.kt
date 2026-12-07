@@ -10,19 +10,11 @@ import eu.glasskube.utils.encodeBase64
 import io.fabric8.kubernetes.api.model.HasMetadata
 import io.fabric8.kubernetes.api.model.Secret
 import io.javaoperatorsdk.operator.api.reconciler.Context
-import io.javaoperatorsdk.operator.api.reconciler.ResourceIDMatcherDiscriminator
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDNoGCKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.event.ResourceID
-
 abstract class DependentVeleroSecret<P> :
     CRUDNoGCKubernetesDependentResource<Secret, P>(Secret::class.java), BackupDependentResource<P>
     where P : HasMetadata, P : ResourceWithBackups {
-
-    abstract class Discriminator<P> :
-        ResourceIDMatcherDiscriminator<Secret, P>({
-            ResourceID(it.velero.resourceNameWithNamespace, Environment.VELERO_NAMESPACE)
-        })
-        where P : HasMetadata, P : ResourceWithBackups
 
     private fun getAwsCredentialsFile(primary: P, context: Context<P>): String {
         val backupSpec = primary.getSpec().requireBackups()
@@ -41,6 +33,9 @@ abstract class DependentVeleroSecret<P> :
             aws_secret_access_key=${secretKeySecret.data.getValue(secretKeySelector.key).decodeBase64()}
         """.trimIndent().encodeBase64()
     }
+
+    override fun targetSecondaryResourceID(primary: P, context: Context<P>) =
+        ResourceID(primary.velero.resourceNameWithNamespace, Environment.VELERO_NAMESPACE)
 
     override fun desired(primary: P, context: Context<P>) = secret {
         metadata {

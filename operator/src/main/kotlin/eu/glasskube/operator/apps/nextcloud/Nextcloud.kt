@@ -65,7 +65,7 @@ class Nextcloud :
     override val backupResourceName get() = "$genericResourceName-backup"
     override val backupResourceLabels get() = resourceLabels
 
-    @delegate:JsonIgnore
+    @get:JsonIgnore
     override val velero by lazy {
         object : VeleroNameMapper(this) {
             override val resourceName = genericResourceName

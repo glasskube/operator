@@ -26,6 +26,7 @@ import eu.glasskube.kubernetes.api.model.spec
 import eu.glasskube.kubernetes.api.model.volume
 import eu.glasskube.kubernetes.api.model.volumeMount
 import eu.glasskube.kubernetes.api.model.volumeMounts
+import eu.glasskube.operator.api.reconciler.ResourceIDMatcherDiscriminator
 import eu.glasskube.operator.apps.nextcloud.Nextcloud
 import eu.glasskube.operator.apps.nextcloud.NextcloudReconciler
 import eu.glasskube.operator.apps.nextcloud.NextcloudSmtpSpec
@@ -42,16 +43,13 @@ import eu.glasskube.operator.generic.condition.DeploymentReadyCondition
 import io.fabric8.kubernetes.api.model.HTTPHeader
 import io.fabric8.kubernetes.api.model.Quantity
 import io.fabric8.kubernetes.api.model.apps.Deployment
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
-import io.javaoperatorsdk.operator.api.reconciler.ResourceIDMatcherDiscriminator
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
 import io.javaoperatorsdk.operator.processing.event.ResourceID
 
-@KubernetesDependent(
-    labelSelector = NextcloudReconciler.SELECTOR,
-    resourceDiscriminator = NextcloudDeployment.Discriminator::class
-)
+@KubernetesDependent(informer = Informer(labelSelector = NextcloudReconciler.SELECTOR))
 class NextcloudDeployment(private val configService: ConfigService) :
     CRUDKubernetesDependentResource<Deployment, Nextcloud>(Deployment::class.java) {
 

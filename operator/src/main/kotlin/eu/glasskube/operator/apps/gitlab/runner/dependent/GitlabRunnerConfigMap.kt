@@ -14,11 +14,12 @@ import eu.glasskube.operator.apps.gitlab.serviceName
 import eu.glasskube.utils.logger
 import io.fabric8.kubernetes.api.model.ConfigMap
 import io.fabric8.kubernetes.api.model.apps.Deployment
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
 
-@KubernetesDependent(labelSelector = GitlabRunnerReconciler.SELECTOR)
+@KubernetesDependent(informer = Informer(labelSelector = GitlabRunnerReconciler.SELECTOR))
 class GitlabRunnerConfigMap : CRUDKubernetesDependentResource<ConfigMap, GitlabRunner>(ConfigMap::class.java) {
     override fun desired(primary: GitlabRunner, context: Context<GitlabRunner>) = configMap {
         metadata {

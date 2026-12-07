@@ -10,11 +10,12 @@ import eu.glasskube.operator.generic.dependent.postgres.ExistingMinioBucketCondi
 import eu.glasskube.operator.infra.minio.MinioBucket
 import eu.glasskube.operator.infra.minio.MinioBucketSpec
 import eu.glasskube.operator.infra.minio.minioBucket
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
 
-@KubernetesDependent(labelSelector = KeycloakReconciler.SELECTOR)
+@KubernetesDependent(informer = Informer(labelSelector = KeycloakReconciler.SELECTOR))
 class KeycloakPostgresBackupBucket : CRUDKubernetesDependentResource<MinioBucket, Keycloak>(MinioBucket::class.java) {
     internal class ReconcilePrecondition : ExistingMinioBucketCondition<Keycloak>()
 

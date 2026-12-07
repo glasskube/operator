@@ -1,6 +1,6 @@
 package eu.glasskube.operator.apps.keycloak
 
-import eu.glasskube.kubernetes.client.patchOrUpdateStatus
+import eu.glasskube.kubernetes.client.patchStatusIfChanged
 import eu.glasskube.operator.Labels
 import eu.glasskube.operator.api.reconciler.getSecondaryResource
 import eu.glasskube.operator.api.reconciler.informerEventSource
@@ -21,13 +21,12 @@ import eu.glasskube.operator.webhook.WebhookService
 import io.fabric8.kubernetes.api.model.Service
 import io.fabric8.kubernetes.api.model.apps.Deployment
 import io.javaoperatorsdk.operator.api.reconciler.Context
-import io.javaoperatorsdk.operator.api.reconciler.ControllerConfiguration
 import io.javaoperatorsdk.operator.api.reconciler.EventSourceContext
-import io.javaoperatorsdk.operator.api.reconciler.EventSourceInitializer
+import io.javaoperatorsdk.operator.api.reconciler.Workflow
 import io.javaoperatorsdk.operator.api.reconciler.dependent.Dependent
 import kotlin.jvm.optionals.getOrDefault
 
-@ControllerConfiguration(
+@Workflow(
     dependents = [
         Dependent(
             type = KeycloakPostgresBackupBucket::class,
@@ -83,10 +82,10 @@ import kotlin.jvm.optionals.getOrDefault
     ]
 )
 class KeycloakReconciler(webhookService: WebhookService) :
-    BaseReconciler<Keycloak>(webhookService), EventSourceInitializer<Keycloak> {
+    BaseReconciler<Keycloak>(webhookService) {
 
     override fun processReconciliation(resource: Keycloak, context: Context<Keycloak>) = with(context) {
-        resource.patchOrUpdateStatus(
+        resource.patchStatusIfChanged(
             KeycloakStatus(
                 getSecondaryResource<Deployment>().map { it.status?.readyReplicas ?: 0 }.getOrDefault(0),
                 getSecondaryResource<PostgresCluster>().map { it.isReady }.getOrDefault(false)
@@ -95,7 +94,7 @@ class KeycloakReconciler(webhookService: WebhookService) :
     }
 
     override fun prepareEventSources(context: EventSourceContext<Keycloak>) = with(context) {
-        mutableMapOf(SERVICE_EVENT_SOURCE to informerEventSource<Service>(SELECTOR))
+        listOf(informerEventSource<Service, _>(SERVICE_EVENT_SOURCE, SELECTOR))
     }
 
     companion object {

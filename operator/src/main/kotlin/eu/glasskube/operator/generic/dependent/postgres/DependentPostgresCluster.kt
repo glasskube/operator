@@ -23,6 +23,7 @@ import io.fabric8.kubernetes.api.model.Quantity
 import io.fabric8.kubernetes.api.model.ResourceRequirements
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
+import io.javaoperatorsdk.operator.processing.event.ResourceID
 import kotlin.jvm.optionals.getOrNull
 
 abstract class DependentPostgresCluster<P>(
@@ -63,6 +64,9 @@ abstract class DependentPostgresCluster<P>(
         } else {
             null
         }
+
+    override fun targetSecondaryResourceID(primary: P, context: Context<P>) =
+        ResourceID(postgresNameMapper.getName(primary), primary.namespace)
 
     override fun desired(primary: P, context: Context<P>) = postgresCluster {
         metadata {

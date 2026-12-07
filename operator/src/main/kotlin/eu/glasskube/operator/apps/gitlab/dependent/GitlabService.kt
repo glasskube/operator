@@ -11,20 +11,13 @@ import eu.glasskube.operator.apps.gitlab.resourceLabelSelector
 import eu.glasskube.operator.apps.gitlab.resourceLabels
 import eu.glasskube.operator.apps.gitlab.serviceName
 import io.fabric8.kubernetes.api.model.Service
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
-import io.javaoperatorsdk.operator.api.reconciler.ResourceIDMatcherDiscriminator
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
-import io.javaoperatorsdk.operator.processing.event.ResourceID
 
-@KubernetesDependent(
-    labelSelector = GitlabReconciler.SELECTOR,
-    resourceDiscriminator = GitlabService.Discriminator::class
-)
+@KubernetesDependent(informer = Informer(labelSelector = GitlabReconciler.SELECTOR))
 class GitlabService : CRUDKubernetesDependentResource<Service, Gitlab>(Service::class.java) {
-    internal class Discriminator :
-        ResourceIDMatcherDiscriminator<Service, Gitlab>({ ResourceID(it.serviceName, it.namespace) })
-
     override fun desired(primary: Gitlab, context: Context<Gitlab>) = service {
         metadata {
             name(primary.serviceName)

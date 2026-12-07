@@ -57,7 +57,7 @@ class Matomo :
         const val APP_NAME = "matomo"
     }
 
-    @delegate:JsonIgnore
+    @get:JsonIgnore
     override val velero by lazy {
         object : VeleroNameMapper(this) {
             override val resourceName = genericResourceName

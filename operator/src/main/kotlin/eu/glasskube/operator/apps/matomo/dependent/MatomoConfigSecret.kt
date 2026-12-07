@@ -13,22 +13,14 @@ import eu.glasskube.operator.apps.matomo.resourceLabels
 import eu.glasskube.utils.decodeBase64
 import eu.glasskube.utils.encodeBase64
 import io.fabric8.kubernetes.api.model.Secret
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
-import io.javaoperatorsdk.operator.api.reconciler.ResourceIDMatcherDiscriminator
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
-import io.javaoperatorsdk.operator.processing.event.ResourceID
 
-@KubernetesDependent(
-    labelSelector = MatomoReconciler.SELECTOR,
-    resourceDiscriminator = MatomoConfigSecret.Discriminator::class
-)
+@KubernetesDependent(informer = Informer(labelSelector = MatomoReconciler.SELECTOR))
 class MatomoConfigSecret(private val objectMapper: ObjectMapper) :
     CRUDKubernetesDependentResource<Secret, Matomo>(Secret::class.java) {
-
-    class Discriminator :
-        ResourceIDMatcherDiscriminator<Secret, Matomo>({ ResourceID(it.configSecretName, it.namespace) })
-
     override fun desired(primary: Matomo, context: Context<Matomo>) = secret {
         metadata {
             name(primary.configSecretName)

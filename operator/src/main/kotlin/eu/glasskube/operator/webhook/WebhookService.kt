@@ -28,7 +28,7 @@ class WebhookService(
             return updateControl
         }
 
-        return if (updateControl.isUpdateStatus || WEBHOOK_ERROR_ANNOTATION in resource.metadata.annotations) {
+        return if (updateControl.isPatchStatus || WEBHOOK_ERROR_ANNOTATION in resource.metadata.annotations) {
             log.debug("{} sending webhook", resource.loggingId)
             doSendWebhookAndAnnotateResource(updateControl, resource, url, status.toWebhookPayload())
         } else {
@@ -68,23 +68,22 @@ class WebhookService(
 
     private fun <P : HasMetadata> annotateAfterError(updateControl: UpdateControl<P>, resource: P): UpdateControl<P> =
         if (resource.metadata.annotations.put(WEBHOOK_ERROR_ANNOTATION, "true") == null) {
-            updateControl.alsoUpdateResource(resource)
+            updateControl.alsoPatchResource(resource)
         } else {
             updateControl
         }
 
     private fun <P : HasMetadata> annotateAfterSuccess(updateControl: UpdateControl<P>, resource: P): UpdateControl<P> =
         if (resource.metadata.annotations.remove(WEBHOOK_ERROR_ANNOTATION) != null) {
-            updateControl.alsoUpdateResource(resource)
+            updateControl.alsoPatchResource(resource)
         } else {
             updateControl
         }
 
-    private fun <P : HasMetadata> UpdateControl<P>.alsoUpdateResource(resource: P) = when {
-        isUpdateResource -> this
-        isPatchStatus -> UpdateControl.updateResourceAndPatchStatus(resource)
-        isUpdateStatus -> UpdateControl.updateResourceAndStatus(resource)
-        else -> UpdateControl.updateResource(resource)
+    private fun <P : HasMetadata> UpdateControl<P>.alsoPatchResource(resource: P) = when {
+        isPatchResource -> this
+        isPatchStatus -> UpdateControl.patchResourceAndStatus(resource)
+        else -> UpdateControl.patchResource(resource)
     }
 
     companion object {

@@ -13,11 +13,12 @@ import eu.glasskube.operator.infra.prometheus.servicemonitor.EndpointSpec
 import eu.glasskube.operator.infra.prometheus.servicemonitor.ServiceMonitor
 import eu.glasskube.operator.infra.prometheus.servicemonitor.ServiceMonitorSpec
 import eu.glasskube.operator.infra.prometheus.servicemonitor.serviceMonitor
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
 
-@KubernetesDependent(labelSelector = GiteaReconciler.SELECTOR)
+@KubernetesDependent(informer = Informer(labelSelector = GiteaReconciler.SELECTOR))
 class GiteaServiceMonitor : CRUDKubernetesDependentResource<ServiceMonitor, Gitea>(ServiceMonitor::class.java) {
     override fun desired(primary: Gitea, context: Context<Gitea>) = serviceMonitor {
         metadata {

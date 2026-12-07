@@ -12,24 +12,16 @@ import eu.glasskube.operator.apps.gitlab.resourceLabels
 import eu.glasskube.operator.apps.gitlab.sshServiceName
 import eu.glasskube.operator.config.ConfigService
 import io.fabric8.kubernetes.api.model.Service
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
-import io.javaoperatorsdk.operator.api.reconciler.ResourceIDMatcherDiscriminator
 import io.javaoperatorsdk.operator.api.reconciler.dependent.DependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
 import io.javaoperatorsdk.operator.processing.dependent.workflow.Condition
-import io.javaoperatorsdk.operator.processing.event.ResourceID
 
-@KubernetesDependent(
-    labelSelector = GitlabReconciler.SELECTOR,
-    resourceDiscriminator = GitlabSSHService.Discriminator::class
-)
+@KubernetesDependent(informer = Informer(labelSelector = GitlabReconciler.SELECTOR))
 class GitlabSSHService(private val configService: ConfigService) :
     CRUDKubernetesDependentResource<Service, Gitlab>(Service::class.java) {
-
-    internal class Discriminator :
-        ResourceIDMatcherDiscriminator<Service, Gitlab>({ ResourceID(it.sshServiceName, it.namespace) })
-
     class ReconcileCondition : Condition<Service, Gitlab> {
         override fun isMet(
             dependentResource: DependentResource<Service, Gitlab>,

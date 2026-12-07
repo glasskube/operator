@@ -13,11 +13,12 @@ import eu.glasskube.operator.apps.metabase.resourceLabels
 import eu.glasskube.utils.logger
 import io.fabric8.kubernetes.api.model.ConfigMap
 import io.fabric8.kubernetes.api.model.apps.Deployment
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
 
-@KubernetesDependent(labelSelector = MetabaseReconciler.SELECTOR)
+@KubernetesDependent(informer = Informer(labelSelector = MetabaseReconciler.SELECTOR))
 class MetabaseConfigMap : CRUDKubernetesDependentResource<ConfigMap, Metabase>(ConfigMap::class.java) {
 
     override fun desired(primary: Metabase, context: Context<Metabase>) = configMap {

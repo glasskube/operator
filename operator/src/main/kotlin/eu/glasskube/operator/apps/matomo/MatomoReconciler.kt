@@ -1,6 +1,6 @@
 package eu.glasskube.operator.apps.matomo
 
-import eu.glasskube.kubernetes.client.patchOrUpdateStatus
+import eu.glasskube.kubernetes.client.patchStatusIfChanged
 import eu.glasskube.kubernetes.client.resources
 import eu.glasskube.operator.api.reconciler.HasRegistrationCondition
 import eu.glasskube.operator.api.reconciler.getSecondaryResource
@@ -28,14 +28,13 @@ import io.fabric8.kubernetes.api.model.apiextensions.v1.CustomResourceDefinition
 import io.fabric8.kubernetes.api.model.apps.Deployment
 import io.fabric8.kubernetes.client.KubernetesClient
 import io.javaoperatorsdk.operator.api.reconciler.Context
-import io.javaoperatorsdk.operator.api.reconciler.ControllerConfiguration
 import io.javaoperatorsdk.operator.api.reconciler.EventSourceContext
-import io.javaoperatorsdk.operator.api.reconciler.EventSourceInitializer
+import io.javaoperatorsdk.operator.api.reconciler.Workflow
 import io.javaoperatorsdk.operator.api.reconciler.dependent.Dependent
 import io.javaoperatorsdk.operator.processing.event.source.informer.Mappers
 import kotlin.jvm.optionals.getOrNull
 
-@ControllerConfiguration(
+@Workflow(
     dependents = [
         Dependent(type = MatomoVolume::class, name = "MatomoVolume"),
         Dependent(
@@ -82,7 +81,7 @@ import kotlin.jvm.optionals.getOrNull
     ]
 )
 class MatomoReconciler(private val kubernetesClient: KubernetesClient, webhookService: WebhookService) :
-    BaseReconciler<Matomo>(webhookService), EventSourceInitializer<Matomo>, HasRegistrationCondition {
+    BaseReconciler<Matomo>(webhookService), HasRegistrationCondition {
 
     override val isRegistrationEnabled
         get() = kubernetesClient.resources<CustomResourceDefinition>()
@@ -100,7 +99,7 @@ class MatomoReconciler(private val kubernetesClient: KubernetesClient, webhookSe
                 kubernetesClient.persistentVolumeClaims().resource(it).delete()
             }
 
-        resource.patchOrUpdateStatus(
+        resource.patchStatusIfChanged(
             MatomoStatus(
                 readyReplicas = getSecondaryResource<Deployment>().getOrNull()?.status?.readyReplicas ?: 0
             )
@@ -108,12 +107,12 @@ class MatomoReconciler(private val kubernetesClient: KubernetesClient, webhookSe
     }
 
     override fun prepareEventSources(context: EventSourceContext<Matomo>) = with(context) {
-        mapOf(
-            SECRET_EVENT_SOURCE to informerEventSource<Secret>(SELECTOR) {
+        listOf(
+            informerEventSource<Secret, _>(SECRET_EVENT_SOURCE, SELECTOR) {
                 withSecondaryToPrimaryMapper(
                     CompositeSecondaryToPrimaryMapper(
-                        Mappers.fromOwnerReference(),
-                        Mappers.fromDefaultAnnotations()
+                        Mappers.fromOwnerReferences(primaryResourceClass),
+                        Mappers.fromDefaultAnnotations(primaryResourceClass)
                     )
                 )
             }

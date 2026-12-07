@@ -32,7 +32,7 @@ class Vault :
         override fun getDatabaseName(primary: Vault) = "vault"
     }
 
-    @delegate:JsonIgnore
+    @get:JsonIgnore
     override val velero by lazy {
         object : VeleroNameMapper(this) {
             override val resourceName = genericResourceName

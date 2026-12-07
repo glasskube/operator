@@ -12,20 +12,13 @@ import eu.glasskube.operator.apps.gitea.httpServiceName
 import eu.glasskube.operator.apps.gitea.resourceLabelSelector
 import eu.glasskube.operator.apps.gitea.resourceLabels
 import io.fabric8.kubernetes.api.model.Service
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
-import io.javaoperatorsdk.operator.api.reconciler.ResourceIDMatcherDiscriminator
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
-import io.javaoperatorsdk.operator.processing.event.ResourceID
 
-@KubernetesDependent(
-    labelSelector = GiteaReconciler.SELECTOR,
-    resourceDiscriminator = GiteaHttpService.Discriminator::class
-)
+@KubernetesDependent(informer = Informer(labelSelector = GiteaReconciler.SELECTOR))
 class GiteaHttpService : CRUDKubernetesDependentResource<Service, Gitea>(Service::class.java) {
-    internal class Discriminator :
-        ResourceIDMatcherDiscriminator<Service, Gitea>({ ResourceID(it.httpServiceName, it.namespace) })
-
     override fun desired(primary: Gitea, context: Context<Gitea>) = service {
         metadata {
             name(primary.httpServiceName)

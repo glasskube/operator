@@ -10,11 +10,12 @@ import eu.glasskube.operator.apps.metabase.httpServiceName
 import eu.glasskube.operator.apps.metabase.resourceLabelSelector
 import eu.glasskube.operator.apps.metabase.resourceLabels
 import io.fabric8.kubernetes.api.model.Service
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
 
-@KubernetesDependent(labelSelector = MetabaseReconciler.SELECTOR)
+@KubernetesDependent(informer = Informer(labelSelector = MetabaseReconciler.SELECTOR))
 class MetabaseHttpService : CRUDKubernetesDependentResource<Service, Metabase>(Service::class.java) {
 
     override fun desired(primary: Metabase, context: Context<Metabase>) = service {

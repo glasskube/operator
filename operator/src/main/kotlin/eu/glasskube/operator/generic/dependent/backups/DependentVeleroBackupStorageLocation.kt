@@ -9,11 +9,15 @@ import eu.glasskube.operator.infra.velero.veleroBackupStorageLocation
 import io.fabric8.kubernetes.api.model.HasMetadata
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDNoGCKubernetesDependentResource
+import io.javaoperatorsdk.operator.processing.event.ResourceID
 
 abstract class DependentVeleroBackupStorageLocation<P> :
     CRUDNoGCKubernetesDependentResource<VeleroBackupStorageLocation, P>(VeleroBackupStorageLocation::class.java),
     BackupDependentResource<P>
     where P : HasMetadata, P : ResourceWithBackups {
+
+    override fun targetSecondaryResourceID(primary: P, context: Context<P>) =
+        ResourceID(primary.velero.resourceNameWithNamespace, Environment.VELERO_NAMESPACE)
 
     override fun desired(primary: P, context: Context<P>) =
         veleroBackupStorageLocation {

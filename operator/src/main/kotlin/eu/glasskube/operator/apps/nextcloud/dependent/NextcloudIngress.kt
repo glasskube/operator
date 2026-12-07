@@ -18,10 +18,11 @@ import eu.glasskube.operator.apps.nextcloud.tlsSecretName
 import eu.glasskube.operator.config.ConfigService
 import eu.glasskube.operator.generic.dependent.DependentIngress
 import io.fabric8.kubernetes.api.model.networking.v1.IngressTLS
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
 
-@KubernetesDependent(labelSelector = NextcloudReconciler.SELECTOR)
+@KubernetesDependent(informer = Informer(labelSelector = NextcloudReconciler.SELECTOR))
 class NextcloudIngress(configService: ConfigService) : DependentIngress<Nextcloud>(configService) {
     internal class ReconcilePrecondition : DependentIngress.ReconcilePrecondition<Nextcloud>()
 

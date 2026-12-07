@@ -2,7 +2,6 @@ package eu.glasskube.operator.boot
 
 import eu.glasskube.utils.logger
 import io.javaoperatorsdk.operator.api.config.ControllerConfiguration
-import io.javaoperatorsdk.operator.api.config.dependent.DependentResourceConfigurationResolver
 import io.javaoperatorsdk.operator.api.config.dependent.DependentResourceSpec
 import io.javaoperatorsdk.operator.api.reconciler.dependent.DependentResource
 import io.javaoperatorsdk.operator.api.reconciler.dependent.DependentResourceFactory
@@ -12,16 +11,19 @@ import io.javaoperatorsdk.operator.api.reconciler.dependent.DependentResourceFac
  * the given services as constructor arguments matched by type.
  */
 class InjectingDependentResourceFactory(private vararg val services: Any) :
-    DependentResourceFactory<ControllerConfiguration<*>> {
+    DependentResourceFactory<ControllerConfiguration<*>, DependentResourceSpec<*, *, *>> {
 
     override fun createFrom(
-        spec: DependentResourceSpec<*, *>,
-        configuration: ControllerConfiguration<*>
+        spec: DependentResourceSpec<*, *, *>,
+        controllerConfiguration: ControllerConfiguration<*>
     ): DependentResource<*, *> {
         log.debug("Creating dependent resource {}", spec.name)
         return newInstance(spec.dependentResourceClass)
-            .also { DependentResourceConfigurationResolver.configure(it, spec, configuration) }
+            .also { configure(it, spec, controllerConfiguration) }
     }
+
+    override fun associatedResourceType(spec: DependentResourceSpec<*, *, *>): Class<*> =
+        newInstance(spec.dependentResourceClass).resourceType()
 
     internal fun <T : Any> newInstance(type: Class<T>): T {
         val constructor = type.constructors.singleOrNull()

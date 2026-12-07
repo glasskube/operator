@@ -10,16 +10,19 @@ import eu.glasskube.operator.apps.gitlab.runner.GitlabRunnerSpec
 import eu.glasskube.operator.apps.gitlab.runner.gitlabRunner
 import eu.glasskube.operator.apps.gitlab.tokenHash
 import io.fabric8.kubernetes.api.model.LocalObjectReference
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
-import io.javaoperatorsdk.operator.processing.dependent.BulkDependentResource
+import io.javaoperatorsdk.operator.processing.dependent.KubernetesBulkDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.Matcher
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
+import io.javaoperatorsdk.operator.processing.event.ResourceID
+import java.util.function.Predicate
 
-@KubernetesDependent(labelSelector = GitlabReconciler.SELECTOR)
+@KubernetesDependent(informer = Informer(labelSelector = GitlabReconciler.SELECTOR))
 class GitlabRunners :
     CRUDKubernetesDependentResource<GitlabRunner, Gitlab>(GitlabRunner::class.java),
-    BulkDependentResource<GitlabRunner, Gitlab> {
+    KubernetesBulkDependentResource<GitlabRunner, Gitlab> {
 
     fun desired(primary: Gitlab, template: GitlabRunnerSpecTemplate) = gitlabRunner {
         metadata {
@@ -39,12 +42,10 @@ class GitlabRunners :
     override fun desiredResources(primary: Gitlab, context: Context<Gitlab>) =
         primary.spec.runners
             .map { desired(primary, it) }
-            .associateBy { it.metadata.name }
+            .associateBy { ResourceID.fromResource(it) }
 
-    override fun getSecondaryResources(primary: Gitlab, context: Context<Gitlab>) =
-        context.getSecondaryResources(GitlabRunner::class.java)
-            .filter { it.metadata.name.startsWith(primary.metadata.name) }
-            .associateBy { it.metadata.name }
+    override fun secondaryResourceFilter(primary: Gitlab, context: Context<Gitlab>) =
+        Predicate<GitlabRunner> { it.metadata.name.startsWith(primary.metadata.name) }
 
     override fun match(
         actualResource: GitlabRunner,
