@@ -11,19 +11,12 @@ import eu.glasskube.operator.apps.nextcloud.officeResourceLabelSelector
 import eu.glasskube.operator.apps.nextcloud.officeResourceLabels
 import io.fabric8.kubernetes.api.model.Service
 import io.javaoperatorsdk.operator.api.reconciler.Context
-import io.javaoperatorsdk.operator.api.reconciler.ResourceIDMatcherDiscriminator
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
-import io.javaoperatorsdk.operator.processing.event.ResourceID
 
-@KubernetesDependent(resourceDiscriminator = NextcloudOfficeService.Discriminator::class)
+@KubernetesDependent
 class NextcloudOfficeService : CRUDKubernetesDependentResource<Service, Nextcloud>(Service::class.java) {
-
     class ReconcilePrecondition : IsOfficeEnabledPrecondition<Service>()
-
-    internal class Discriminator : ResourceIDMatcherDiscriminator<Service, Nextcloud>({
-        ResourceID(it.officeName, it.namespace)
-    })
 
     override fun desired(primary: Nextcloud, context: Context<Nextcloud>) = service {
         metadata {

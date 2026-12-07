@@ -1,6 +1,6 @@
 package eu.glasskube.operator.apps.gitlab
 
-import eu.glasskube.kubernetes.client.patchOrUpdateStatus
+import eu.glasskube.kubernetes.client.patchStatusIfChanged
 import eu.glasskube.operator.Labels
 import eu.glasskube.operator.api.reconciler.getSecondaryResource
 import eu.glasskube.operator.api.reconciler.informerEventSource
@@ -29,12 +29,11 @@ import io.fabric8.kubernetes.api.model.Service
 import io.fabric8.kubernetes.api.model.apps.Deployment
 import io.fabric8.kubernetes.api.model.networking.v1.Ingress
 import io.javaoperatorsdk.operator.api.reconciler.Context
-import io.javaoperatorsdk.operator.api.reconciler.ControllerConfiguration
 import io.javaoperatorsdk.operator.api.reconciler.EventSourceContext
-import io.javaoperatorsdk.operator.api.reconciler.EventSourceInitializer
+import io.javaoperatorsdk.operator.api.reconciler.Workflow
 import io.javaoperatorsdk.operator.api.reconciler.dependent.Dependent
 
-@ControllerConfiguration(
+@Workflow(
     dependents = [
         Dependent(
             type = GitlabMinioBucket::class,
@@ -116,10 +115,10 @@ import io.javaoperatorsdk.operator.api.reconciler.dependent.Dependent
     ]
 )
 class GitlabReconciler(webhookService: WebhookService) :
-    BaseReconciler<Gitlab>(webhookService), EventSourceInitializer<Gitlab> {
+    BaseReconciler<Gitlab>(webhookService) {
 
     override fun processReconciliation(resource: Gitlab, context: Context<Gitlab>) = with(context) {
-        resource.patchOrUpdateStatus(
+        resource.patchStatusIfChanged(
             GitlabStatus(
                 getSecondaryResource<Deployment>().map { it.status?.readyReplicas ?: 0 }.orElse(0),
                 getSecondaryResource<PostgresCluster>().map { it.status?.readyInstances?.let { it > 0 } }.orElse(false),
@@ -129,9 +128,9 @@ class GitlabReconciler(webhookService: WebhookService) :
     }
 
     override fun prepareEventSources(context: EventSourceContext<Gitlab>) = with(context) {
-        mutableMapOf(
-            SERVICE_EVENT_SOURCE to informerEventSource<Service>(SELECTOR),
-            INGRESS_EVENT_SOURCE to informerEventSource<Ingress>(SELECTOR)
+        listOf(
+            informerEventSource<Service, _>(SERVICE_EVENT_SOURCE, SELECTOR),
+            informerEventSource<Ingress, _>(INGRESS_EVENT_SOURCE, SELECTOR)
         )
     }
 

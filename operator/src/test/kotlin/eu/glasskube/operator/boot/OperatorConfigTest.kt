@@ -1,15 +1,33 @@
 package eu.glasskube.operator.boot
 
+import eu.glasskube.operator.apps.gitea.GiteaReconciler
+import eu.glasskube.operator.apps.gitlab.GitlabReconciler
+import eu.glasskube.operator.apps.gitlab.runner.GitlabRunnerReconciler
+import eu.glasskube.operator.apps.keycloak.KeycloakReconciler
+import eu.glasskube.operator.apps.matomo.MatomoReconciler
+import eu.glasskube.operator.apps.metabase.MetabaseReconciler
+import eu.glasskube.operator.apps.nextcloud.NextcloudReconciler
+import eu.glasskube.operator.apps.vault.VaultReconciler
+import eu.glasskube.operator.config.ConfigGenerator
+import eu.glasskube.operator.config.ConfigService
+import eu.glasskube.operator.config.LabelSubstitutionService
 import eu.glasskube.operator.infra.minio.MinioBucket
+import eu.glasskube.operator.infra.secrets.SecretGenerator
+import eu.glasskube.operator.webhook.WebhookService
 import io.fabric8.kubernetes.api.model.FieldsV1
 import io.fabric8.kubernetes.api.model.ManagedFieldsEntry
 import io.fabric8.kubernetes.api.model.ObjectMeta
+import io.fabric8.kubernetes.client.ConfigBuilder
+import io.fabric8.kubernetes.client.KubernetesClientBuilder
 import io.fabric8.kubernetes.client.utils.KubernetesSerialization
+import okhttp3.OkHttpClient
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import java.util.Random
 
 class OperatorConfigTest {
-    private val serialization = KubernetesSerialization(OperatorConfig.objectMapper(), true)
+    private val objectMapper = OperatorConfig.objectMapper()
+    private val serialization = KubernetesSerialization(objectMapper, true)
 
     @Test
     fun `clone keeps managedFields`() {
@@ -27,5 +45,35 @@ class OperatorConfigTest {
         val clone = serialization.clone(bucket)
 
         assertEquals(fieldsV1.additionalProperties, clone.metadata.managedFields.single().fieldsV1.additionalProperties)
+    }
+
+    @Test
+    fun `all reconcilers can be registered`() {
+        val kubernetesClient = KubernetesClientBuilder()
+            .withConfig(ConfigBuilder().withMasterUrl("https://127.0.0.1:1").build())
+            .withKubernetesSerialization(serialization)
+            .build()
+        val configService = ConfigService(kubernetesClient, LabelSubstitutionService())
+        val webhookService = WebhookService(OkHttpClient(), objectMapper)
+
+        val operator = OperatorConfig.operator(
+            kubernetesClient,
+            InjectingDependentResourceFactory(configService, objectMapper),
+            listOf(
+                ConfigGenerator(kubernetesClient, configService),
+                SecretGenerator(Random()),
+                GiteaReconciler(webhookService),
+                GitlabReconciler(webhookService),
+                GitlabRunnerReconciler(),
+                KeycloakReconciler(webhookService),
+                MetabaseReconciler(webhookService),
+                NextcloudReconciler(webhookService),
+                VaultReconciler(webhookService)
+            )
+        )
+        // MatomoReconciler's registration condition needs a reachable API server
+        operator.register(MatomoReconciler(kubernetesClient, webhookService))
+
+        assertEquals(10, operator.registeredControllersNumber)
     }
 }

@@ -1,6 +1,6 @@
 package eu.glasskube.operator.apps.nextcloud
 
-import eu.glasskube.kubernetes.client.patchOrUpdateStatus
+import eu.glasskube.kubernetes.client.patchStatusIfChanged
 import eu.glasskube.operator.Labels
 import eu.glasskube.operator.api.reconciler.getSecondaryResource
 import eu.glasskube.operator.api.reconciler.informerEventSource
@@ -30,13 +30,12 @@ import io.fabric8.kubernetes.api.model.Service
 import io.fabric8.kubernetes.api.model.apps.Deployment
 import io.fabric8.kubernetes.api.model.batch.v1.CronJob
 import io.javaoperatorsdk.operator.api.reconciler.Context
-import io.javaoperatorsdk.operator.api.reconciler.ControllerConfiguration
 import io.javaoperatorsdk.operator.api.reconciler.EventSourceContext
-import io.javaoperatorsdk.operator.api.reconciler.EventSourceInitializer
+import io.javaoperatorsdk.operator.api.reconciler.Workflow
 import io.javaoperatorsdk.operator.api.reconciler.dependent.Dependent
 import kotlin.jvm.optionals.getOrDefault
 
-@ControllerConfiguration(
+@Workflow(
     dependents = [
         Dependent(type = NextcloudConfigMap::class, name = "NextcloudConfigMap"),
         Dependent(type = NextcloudVolume::class, name = "NextcloudVolume"),
@@ -124,10 +123,10 @@ import kotlin.jvm.optionals.getOrDefault
     ]
 )
 class NextcloudReconciler(webhookService: WebhookService) :
-    BaseReconciler<Nextcloud>(webhookService), EventSourceInitializer<Nextcloud> {
+    BaseReconciler<Nextcloud>(webhookService) {
 
     override fun processReconciliation(resource: Nextcloud, context: Context<Nextcloud>) = with(context) {
-        resource.patchOrUpdateStatus(
+        resource.patchStatusIfChanged(
             NextcloudStatus(
                 readyReplicas = getSecondaryResource(NextcloudDeployment.Discriminator())
                     .map { it.status?.readyReplicas ?: 0 }.getOrDefault(0),
@@ -142,10 +141,10 @@ class NextcloudReconciler(webhookService: WebhookService) :
     }
 
     override fun prepareEventSources(context: EventSourceContext<Nextcloud>) = with(context) {
-        mutableMapOf(
-            DEPLOYMENT_EVENT_SOURCE to informerEventSource<Deployment>(COMMON_SELECTOR),
-            SERVICE_EVENT_SOURCE to informerEventSource<Service>(COMMON_SELECTOR),
-            CRON_JOB_EVENT_SOURCE to informerEventSource<CronJob>(SELECTOR)
+        listOf(
+            informerEventSource<Deployment, _>(DEPLOYMENT_EVENT_SOURCE, COMMON_SELECTOR),
+            informerEventSource<Service, _>(SERVICE_EVENT_SOURCE, COMMON_SELECTOR),
+            informerEventSource<CronJob, _>(CRON_JOB_EVENT_SOURCE, SELECTOR)
         )
     }
 

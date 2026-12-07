@@ -30,11 +30,12 @@ import eu.glasskube.operator.apps.metabase.resourceLabelSelector
 import eu.glasskube.operator.apps.metabase.resourceLabels
 import eu.glasskube.operator.apps.metabase.secretName
 import io.fabric8.kubernetes.api.model.apps.Deployment
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
 
-@KubernetesDependent(labelSelector = MetabaseReconciler.SELECTOR)
+@KubernetesDependent(informer = Informer(labelSelector = MetabaseReconciler.SELECTOR))
 class MetabaseDeployment : CRUDKubernetesDependentResource<Deployment, Metabase>(Deployment::class.java) {
     override fun desired(primary: Metabase, context: Context<Metabase>) = deployment {
         metadata {

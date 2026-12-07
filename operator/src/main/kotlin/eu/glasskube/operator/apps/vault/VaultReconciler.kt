@@ -1,7 +1,7 @@
 package eu.glasskube.operator.apps.vault
 
 import eu.glasskube.kubernetes.api.model.loggingId
-import eu.glasskube.kubernetes.client.patchOrUpdateStatus
+import eu.glasskube.kubernetes.client.patchStatusIfChanged
 import eu.glasskube.operator.Labels
 import eu.glasskube.operator.api.reconciler.getSecondaryResource
 import eu.glasskube.operator.api.reconciler.informerEventSource
@@ -27,14 +27,17 @@ import io.fabric8.kubernetes.api.model.apps.StatefulSet
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.api.reconciler.ControllerConfiguration
 import io.javaoperatorsdk.operator.api.reconciler.EventSourceContext
-import io.javaoperatorsdk.operator.api.reconciler.EventSourceInitializer
 import io.javaoperatorsdk.operator.api.reconciler.MaxReconciliationInterval
+import io.javaoperatorsdk.operator.api.reconciler.Workflow
 import io.javaoperatorsdk.operator.api.reconciler.dependent.Dependent
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import kotlin.jvm.optionals.getOrDefault
 
 @ControllerConfiguration(
+    maxReconciliationInterval = MaxReconciliationInterval(interval = 10, timeUnit = TimeUnit.SECONDS)
+)
+@Workflow(
     dependents = [
         Dependent(type = VaultConfigMap::class, name = "VaultConfigMap"),
         Dependent(
@@ -89,11 +92,10 @@ import kotlin.jvm.optionals.getOrDefault
             name = "VaultVeleroSchedule",
             dependsOn = ["VaultVeleroBackupStorageLocation"]
         )
-    ],
-    maxReconciliationInterval = MaxReconciliationInterval(interval = 10, timeUnit = TimeUnit.SECONDS)
+    ]
 )
 class VaultReconciler(webhookService: WebhookService) :
-    BaseReconciler<Vault>(webhookService), EventSourceInitializer<Vault> {
+    BaseReconciler<Vault>(webhookService) {
 
     private val autoUnsealWarned = ConcurrentHashMap.newKeySet<String>()
 
@@ -101,7 +103,7 @@ class VaultReconciler(webhookService: WebhookService) :
         if (resource.spec.autoUnseal != null && autoUnsealWarned.add(resource.metadata.uid)) {
             log.warn("{} sets spec.autoUnseal, which is no longer supported and is ignored", resource.loggingId)
         }
-        resource.patchOrUpdateStatus(
+        resource.patchStatusIfChanged(
             VaultStatus(
                 getSecondaryResource<StatefulSet>().map { it.status?.readyReplicas ?: 0 }.getOrDefault(0),
                 getSecondaryResource<PostgresCluster>().map { it.isReady }.getOrDefault(false)
@@ -110,8 +112,8 @@ class VaultReconciler(webhookService: WebhookService) :
     }
 
     override fun prepareEventSources(context: EventSourceContext<Vault>) = with(context) {
-        mutableMapOf(
-            SERVICE_EVENT_SOURCE to informerEventSource<Service>(SELECTOR)
+        listOf(
+            informerEventSource<Service, _>(SERVICE_EVENT_SOURCE, SELECTOR)
         )
     }
 

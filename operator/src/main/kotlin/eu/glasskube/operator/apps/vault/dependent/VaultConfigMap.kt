@@ -9,11 +9,12 @@ import eu.glasskube.operator.apps.vault.genericResourceName
 import eu.glasskube.operator.apps.vault.resourceLabels
 import eu.glasskube.utils.resourceProperty
 import io.fabric8.kubernetes.api.model.ConfigMap
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
 
-@KubernetesDependent(labelSelector = VaultReconciler.SELECTOR)
+@KubernetesDependent(informer = Informer(labelSelector = VaultReconciler.SELECTOR))
 class VaultConfigMap : CRUDKubernetesDependentResource<ConfigMap, Vault>(ConfigMap::class.java) {
     override fun desired(primary: Vault, context: Context<Vault>) = configMap {
         metadata {

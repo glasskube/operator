@@ -13,23 +13,16 @@ import eu.glasskube.operator.apps.gitea.resourceLabels
 import eu.glasskube.operator.apps.gitea.sshServiceName
 import eu.glasskube.operator.config.ConfigService
 import io.fabric8.kubernetes.api.model.Service
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
-import io.javaoperatorsdk.operator.api.reconciler.ResourceIDMatcherDiscriminator
 import io.javaoperatorsdk.operator.api.reconciler.dependent.DependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
 import io.javaoperatorsdk.operator.processing.dependent.workflow.Condition
-import io.javaoperatorsdk.operator.processing.event.ResourceID
 
-@KubernetesDependent(
-    labelSelector = GiteaReconciler.SELECTOR,
-    resourceDiscriminator = GiteaSSHService.Discriminator::class
-)
+@KubernetesDependent(informer = Informer(labelSelector = GiteaReconciler.SELECTOR))
 class GiteaSSHService(private val configService: ConfigService) :
     CRUDKubernetesDependentResource<Service, Gitea>(Service::class.java) {
-    internal class Discriminator :
-        ResourceIDMatcherDiscriminator<Service, Gitea>({ ResourceID(it.sshServiceName, it.namespace) })
-
     class ReconcileCondition : Condition<Service, Gitea> {
         override fun isMet(
             dependentResource: DependentResource<Service, Gitea>,

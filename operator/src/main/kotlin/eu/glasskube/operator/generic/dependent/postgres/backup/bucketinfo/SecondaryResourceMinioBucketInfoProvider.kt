@@ -6,7 +6,6 @@ import eu.glasskube.operator.infra.minio.bucketName
 import eu.glasskube.operator.infra.minio.secretName
 import io.fabric8.kubernetes.api.model.HasMetadata
 import io.javaoperatorsdk.operator.api.reconciler.Context
-import io.javaoperatorsdk.operator.api.reconciler.ResourceDiscriminator
 import kotlin.jvm.optionals.getOrNull
 
 abstract class SecondaryResourceMinioBucketInfoProvider<P : HasMetadata> : MinioBucketInfoProvider<P> {
@@ -18,11 +17,5 @@ abstract class SecondaryResourceMinioBucketInfoProvider<P : HasMetadata> : Minio
     class Default<P : HasMetadata> : SecondaryResourceMinioBucketInfoProvider<P>() {
         override fun getMinioBucket(primary: P, context: Context<P>) =
             context.getSecondaryResource<MinioBucket>().getOrNull()
-    }
-
-    class WithDiscriminator<P : HasMetadata>(private val discriminator: ResourceDiscriminator<MinioBucket, P>) :
-        SecondaryResourceMinioBucketInfoProvider<P>() {
-        override fun getMinioBucket(primary: P, context: Context<P>) =
-            context.getSecondaryResource(discriminator).getOrNull()
     }
 }

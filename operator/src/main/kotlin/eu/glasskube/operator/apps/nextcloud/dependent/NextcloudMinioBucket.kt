@@ -10,11 +10,12 @@ import eu.glasskube.operator.generic.dependent.postgres.ExistingMinioBucketCondi
 import eu.glasskube.operator.infra.minio.MinioBucket
 import eu.glasskube.operator.infra.minio.MinioBucketSpec
 import eu.glasskube.operator.infra.minio.minioBucket
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
 
-@KubernetesDependent(labelSelector = NextcloudReconciler.SELECTOR)
+@KubernetesDependent(informer = Informer(labelSelector = NextcloudReconciler.SELECTOR))
 class NextcloudMinioBucket : CRUDKubernetesDependentResource<MinioBucket, Nextcloud>(MinioBucket::class.java) {
     internal class ReconcilePrecondition : ExistingMinioBucketCondition<Nextcloud>()
 

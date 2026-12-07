@@ -9,11 +9,12 @@ import eu.glasskube.operator.apps.matomo.MatomoReconciler
 import eu.glasskube.operator.apps.matomo.resourceLabels
 import eu.glasskube.operator.apps.matomo.serviceName
 import io.fabric8.kubernetes.api.model.Service
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
 
-@KubernetesDependent(labelSelector = MatomoReconciler.SELECTOR)
+@KubernetesDependent(informer = Informer(labelSelector = MatomoReconciler.SELECTOR))
 class MatomoService : CRUDKubernetesDependentResource<Service, Matomo>(Service::class.java) {
     override fun desired(primary: Matomo, context: Context<Matomo>) = service {
         metadata {

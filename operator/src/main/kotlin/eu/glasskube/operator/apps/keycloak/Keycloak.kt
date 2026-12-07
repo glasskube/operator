@@ -32,7 +32,7 @@ class Keycloak :
         override fun getDatabaseName(primary: Keycloak) = "keycloak"
     }
 
-    @delegate:JsonIgnore
+    @get:JsonIgnore
     override val velero by lazy {
         object : VeleroNameMapper(this) {
             override val resourceName = genericResourceName

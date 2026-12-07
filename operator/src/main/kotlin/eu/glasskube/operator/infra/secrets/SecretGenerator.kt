@@ -3,6 +3,7 @@ package eu.glasskube.operator.infra.secrets
 import eu.glasskube.kubernetes.api.model.loggingId
 import eu.glasskube.utils.logger
 import io.fabric8.kubernetes.api.model.Secret
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.api.reconciler.ControllerConfiguration
 import io.javaoperatorsdk.operator.api.reconciler.Reconciler
@@ -11,7 +12,7 @@ import org.apache.commons.lang3.RandomStringUtils
 import java.util.Random
 
 @ControllerConfiguration(
-    labelSelector = SecretGenerator.LABEL_SELECTOR,
+    informer = Informer(labelSelector = SecretGenerator.LABEL_SELECTOR),
     generationAwareEventProcessing = false
 )
 class SecretGenerator(private val random: Random) : Reconciler<Secret> {
@@ -34,7 +35,7 @@ class SecretGenerator(private val random: Random) : Reconciler<Secret> {
 
         resource.metadata.annotations[GENERATED_KEYS] = generateKeys.joinToString(",")
 
-        return UpdateControl.updateResource(resource)
+        return UpdateControl.patchResource(resource)
     }
 
     private fun Random.nextString(count: Int) =

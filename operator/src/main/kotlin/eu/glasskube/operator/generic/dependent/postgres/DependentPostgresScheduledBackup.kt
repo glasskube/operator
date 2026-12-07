@@ -11,6 +11,7 @@ import io.fabric8.kubernetes.api.model.HasMetadata
 import io.fabric8.kubernetes.api.model.LocalObjectReference
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
+import io.javaoperatorsdk.operator.processing.event.ResourceID
 
 abstract class DependentPostgresScheduledBackup<P>(
     override val postgresNameMapper: PostgresNameMapper<P>
@@ -23,6 +24,9 @@ abstract class DependentPostgresScheduledBackup<P>(
      * Unless overridden, this default is: every day at 3:00
      */
     protected open val P.defaultSchedule get() = "0 0 3 * * *"
+
+    override fun targetSecondaryResourceID(primary: P, context: Context<P>) =
+        ResourceID(postgresNameMapper.getName(primary), primary.namespace)
 
     override fun desired(primary: P, context: Context<P>) = scheduledBackup {
         metadata {

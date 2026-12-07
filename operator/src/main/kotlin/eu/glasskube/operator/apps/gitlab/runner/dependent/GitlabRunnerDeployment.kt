@@ -33,11 +33,12 @@ import io.fabric8.kubernetes.api.model.LifecycleHandler
 import io.fabric8.kubernetes.api.model.Quantity
 import io.fabric8.kubernetes.api.model.SecurityContext
 import io.fabric8.kubernetes.api.model.apps.Deployment
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
 
-@KubernetesDependent(labelSelector = GitlabRunnerReconciler.SELECTOR)
+@KubernetesDependent(informer = Informer(labelSelector = GitlabRunnerReconciler.SELECTOR))
 class GitlabRunnerDeployment : CRUDKubernetesDependentResource<Deployment, GitlabRunner>(Deployment::class.java) {
     override fun desired(primary: GitlabRunner, context: Context<GitlabRunner>) = deployment {
         metadata {

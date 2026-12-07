@@ -1,6 +1,6 @@
 package eu.glasskube.operator.apps.gitea
 
-import eu.glasskube.kubernetes.client.patchOrUpdateStatus
+import eu.glasskube.kubernetes.client.patchStatusIfChanged
 import eu.glasskube.operator.Labels
 import eu.glasskube.operator.api.reconciler.informerEventSource
 import eu.glasskube.operator.api.reconciler.secondaryResource
@@ -31,14 +31,13 @@ import io.fabric8.kubernetes.api.model.Secret
 import io.fabric8.kubernetes.api.model.Service
 import io.fabric8.kubernetes.api.model.apps.Deployment
 import io.javaoperatorsdk.operator.api.reconciler.Context
-import io.javaoperatorsdk.operator.api.reconciler.ControllerConfiguration
 import io.javaoperatorsdk.operator.api.reconciler.EventSourceContext
-import io.javaoperatorsdk.operator.api.reconciler.EventSourceInitializer
 import io.javaoperatorsdk.operator.api.reconciler.UpdateControl
+import io.javaoperatorsdk.operator.api.reconciler.Workflow
 import io.javaoperatorsdk.operator.api.reconciler.dependent.Dependent
 import io.javaoperatorsdk.operator.processing.event.source.informer.Mappers
 
-@ControllerConfiguration(
+@Workflow(
     dependents = [
         Dependent(type = GiteaVolume::class, name = "GiteaVolume"),
         Dependent(
@@ -128,7 +127,7 @@ import io.javaoperatorsdk.operator.processing.event.source.informer.Mappers
     ]
 )
 class GiteaReconciler(webhookService: WebhookService) :
-    BaseReconciler<Gitea>(webhookService), EventSourceInitializer<Gitea> {
+    BaseReconciler<Gitea>(webhookService) {
 
     override fun processReconciliation(resource: Gitea, context: Context<Gitea>): UpdateControl<Gitea> = with(context) {
         val deployment: Deployment? by secondaryResource(GiteaDeployment.Discriminator())
@@ -145,7 +144,7 @@ class GiteaReconciler(webhookService: WebhookService) :
             )
         }
 
-        resource.patchOrUpdateStatus(
+        resource.patchStatusIfChanged(
             GiteaStatus(
                 readyReplicas = deployment?.status?.readyReplicas ?: 0,
                 redisReady = redisDeployment?.status?.readyReplicas?.let { it > 0 } ?: false,
@@ -155,15 +154,15 @@ class GiteaReconciler(webhookService: WebhookService) :
     }
 
     override fun prepareEventSources(context: EventSourceContext<Gitea>) = with(context) {
-        mutableMapOf(
-            CONFIG_EVENT_SOURCE_NAME to informerEventSource<ConfigMap>(SELECTOR),
-            SERVICE_EVENT_SOURCE to informerEventSource<Service>(COMMON_SELECTOR),
-            DEPLOYMENT_EVENT_SOURCE to informerEventSource<Deployment>(COMMON_SELECTOR),
-            SECRET_EVENT_SOURCE to informerEventSource<Secret>(SELECTOR) {
+        listOf(
+            informerEventSource<ConfigMap, _>(CONFIG_EVENT_SOURCE_NAME, SELECTOR),
+            informerEventSource<Service, _>(SERVICE_EVENT_SOURCE, COMMON_SELECTOR),
+            informerEventSource<Deployment, _>(DEPLOYMENT_EVENT_SOURCE, COMMON_SELECTOR),
+            informerEventSource<Secret, _>(SECRET_EVENT_SOURCE, SELECTOR) {
                 withSecondaryToPrimaryMapper(
                     CompositeSecondaryToPrimaryMapper(
-                        Mappers.fromOwnerReference(),
-                        Mappers.fromDefaultAnnotations()
+                        Mappers.fromOwnerReferences(primaryResourceClass),
+                        Mappers.fromDefaultAnnotations(primaryResourceClass)
                     )
                 )
             }
