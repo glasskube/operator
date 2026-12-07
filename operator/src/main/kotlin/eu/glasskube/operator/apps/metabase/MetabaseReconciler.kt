@@ -49,7 +49,8 @@ import io.javaoperatorsdk.operator.processing.event.source.informer.Mappers
         Dependent(
             type = MetabasePostgresBackup::class,
             name = "MetabasePostgresBackup",
-            dependsOn = ["MetabasePostgresCluster"]
+            dependsOn = ["MetabasePostgresCluster"],
+            reconcilePrecondition = MetabasePostgresBackup.ReconcilePrecondition::class
         ),
         Dependent(
             type = MetabaseConfigMap::class,
