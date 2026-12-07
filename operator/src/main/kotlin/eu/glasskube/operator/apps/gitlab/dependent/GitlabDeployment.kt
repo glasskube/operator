@@ -38,11 +38,12 @@ import eu.glasskube.operator.apps.gitlab.volumeName
 import eu.glasskube.operator.config.ConfigService
 import io.fabric8.kubernetes.api.model.VolumeMount
 import io.fabric8.kubernetes.api.model.apps.Deployment
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
 
-@KubernetesDependent(labelSelector = GitlabReconciler.SELECTOR)
+@KubernetesDependent(informer = Informer(labelSelector = GitlabReconciler.SELECTOR))
 class GitlabDeployment(private val configService: ConfigService) :
     CRUDKubernetesDependentResource<Deployment, Gitlab>(Deployment::class.java) {
 

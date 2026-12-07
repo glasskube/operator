@@ -19,6 +19,7 @@ import io.fabric8.kubernetes.api.model.Quantity
 import io.fabric8.kubernetes.api.model.ResourceRequirements
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
+import io.javaoperatorsdk.operator.processing.event.ResourceID
 
 abstract class DependentPostgresCluster<P>(
     override val postgresNameMapper: PostgresNameMapper<P>,
@@ -40,6 +41,9 @@ abstract class DependentPostgresCluster<P>(
     protected open val P.defaultBackupRetentionPolicy: String get() = "14d"
     protected open val backupConfigurationProvider: PostgresBackupConfigurationProvider<P> =
         BackupSpecBackupConfigurationProvider { defaultBackupRetentionPolicy }
+
+    override fun targetSecondaryResourceID(primary: P, context: Context<P>) =
+        ResourceID(postgresNameMapper.getName(primary), primary.namespace)
 
     override fun desired(primary: P, context: Context<P>) = postgresCluster {
         metadata {

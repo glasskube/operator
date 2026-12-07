@@ -11,21 +11,13 @@ import eu.glasskube.operator.apps.keycloak.discoveryServiceName
 import eu.glasskube.operator.apps.keycloak.resourceLabelSelector
 import eu.glasskube.operator.apps.keycloak.resourceLabels
 import io.fabric8.kubernetes.api.model.Service
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
-import io.javaoperatorsdk.operator.api.reconciler.ResourceIDMatcherDiscriminator
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
-import io.javaoperatorsdk.operator.processing.event.ResourceID
 
-@KubernetesDependent(
-    labelSelector = KeycloakReconciler.SELECTOR,
-    resourceDiscriminator = KeycloakDiscoveryService.Discriminator::class
-)
+@KubernetesDependent(informer = Informer(labelSelector = KeycloakReconciler.SELECTOR))
 class KeycloakDiscoveryService : CRUDKubernetesDependentResource<Service, Keycloak>(Service::class.java) {
-    internal class Discriminator : ResourceIDMatcherDiscriminator<Service, Keycloak>({
-        ResourceID(it.discoveryServiceName, it.namespace)
-    })
-
     override fun desired(primary: Keycloak, context: Context<Keycloak>) = service {
         metadata {
             name(primary.discoveryServiceName)

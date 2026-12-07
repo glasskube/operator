@@ -3,13 +3,14 @@ package eu.glasskube.operator.config
 import eu.glasskube.utils.logger
 import io.fabric8.kubernetes.api.model.ConfigMap
 import io.fabric8.kubernetes.client.KubernetesClient
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.api.reconciler.ControllerConfiguration
 import io.javaoperatorsdk.operator.api.reconciler.Reconciler
 import io.javaoperatorsdk.operator.api.reconciler.UpdateControl
 
 @ControllerConfiguration(
-    labelSelector = ConfigGenerator.LABEL_SELECTOR,
+    informer = Informer(labelSelector = ConfigGenerator.LABEL_SELECTOR),
     generationAwareEventProcessing = false
 )
 class ConfigGenerator(private val kubernetesClient: KubernetesClient, private val configService: ConfigService) :
@@ -28,7 +29,7 @@ class ConfigGenerator(private val kubernetesClient: KubernetesClient, private va
             }
         }
 
-        return UpdateControl.updateResource(resource)
+        return UpdateControl.patchResource(resource)
     }
 
     private fun createConfigFor(it: ConfigKey): String? {

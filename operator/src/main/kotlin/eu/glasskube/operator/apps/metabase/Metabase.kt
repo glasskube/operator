@@ -34,7 +34,7 @@ class Metabase :
         override fun getDatabaseName(primary: Metabase) = "metabase"
     }
 
-    @delegate:JsonIgnore
+    @get:JsonIgnore
     override val velero by lazy {
         object : VeleroNameMapper(this) {
             override val resourceName = genericResourceName

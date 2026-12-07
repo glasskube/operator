@@ -17,10 +17,11 @@ import eu.glasskube.operator.apps.vault.tlsSecretName
 import eu.glasskube.operator.config.ConfigService
 import eu.glasskube.operator.generic.dependent.DependentIngress
 import io.fabric8.kubernetes.api.model.networking.v1.IngressTLS
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
 
-@KubernetesDependent(labelSelector = VaultReconciler.SELECTOR)
+@KubernetesDependent(informer = Informer(labelSelector = VaultReconciler.SELECTOR))
 class VaultIngress(configService: ConfigService) : DependentIngress<Vault>(configService) {
     internal class ReconcilePrecondition : DependentIngress.ReconcilePrecondition<Vault>()
 

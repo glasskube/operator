@@ -11,10 +11,14 @@ import io.fabric8.kubernetes.api.model.HasMetadata
 import io.fabric8.kubernetes.api.model.LabelSelector
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDNoGCKubernetesDependentResource
+import io.javaoperatorsdk.operator.processing.event.ResourceID
 
 abstract class DependentVeleroSchedule<P> :
     CRUDNoGCKubernetesDependentResource<VeleroSchedule, P>(VeleroSchedule::class.java), BackupDependentResource<P>
     where P : HasMetadata, P : ResourceWithBackups {
+
+    override fun targetSecondaryResourceID(primary: P, context: Context<P>) =
+        ResourceID(primary.velero.resourceNameWithNamespace, Environment.VELERO_NAMESPACE)
 
     override fun desired(primary: P, context: Context<P>) = veleroSchedule {
         val backupsSpec = primary.getSpec().requireBackups()

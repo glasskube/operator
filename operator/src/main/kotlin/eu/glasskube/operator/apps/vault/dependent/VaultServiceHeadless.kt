@@ -11,21 +11,13 @@ import eu.glasskube.operator.apps.vault.headlessServiceName
 import eu.glasskube.operator.apps.vault.resourceLabelSelector
 import eu.glasskube.operator.apps.vault.resourceLabels
 import io.fabric8.kubernetes.api.model.Service
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
-import io.javaoperatorsdk.operator.api.reconciler.ResourceIDMatcherDiscriminator
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
-import io.javaoperatorsdk.operator.processing.event.ResourceID
 
-@KubernetesDependent(
-    labelSelector = VaultReconciler.SELECTOR,
-    resourceDiscriminator = VaultServiceHeadless.Discriminator::class
-)
+@KubernetesDependent(informer = Informer(labelSelector = VaultReconciler.SELECTOR))
 class VaultServiceHeadless : CRUDKubernetesDependentResource<Service, Vault>(Service::class.java) {
-
-    internal class Discriminator :
-        ResourceIDMatcherDiscriminator<Service, Vault>({ ResourceID(it.headlessServiceName, it.namespace) })
-
     override fun desired(primary: Vault, context: Context<Vault>) = service {
         metadata {
             name(primary.headlessServiceName)

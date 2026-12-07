@@ -16,23 +16,14 @@ import eu.glasskube.operator.apps.gitlab.resourceLabels
 import eu.glasskube.operator.apps.gitlab.serviceName
 import eu.glasskube.operator.config.ConfigService
 import eu.glasskube.operator.generic.dependent.DependentIngress
-import io.fabric8.kubernetes.api.model.networking.v1.Ingress
 import io.fabric8.kubernetes.api.model.networking.v1.IngressTLS
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
-import io.javaoperatorsdk.operator.api.reconciler.ResourceIDMatcherDiscriminator
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
-import io.javaoperatorsdk.operator.processing.event.ResourceID
 
-@KubernetesDependent(
-    labelSelector = GitlabReconciler.SELECTOR,
-    resourceDiscriminator = GitlabIngress.Discriminator::class
-)
+@KubernetesDependent(informer = Informer(labelSelector = GitlabReconciler.SELECTOR))
 class GitlabIngress(configService: ConfigService) : DependentIngress<Gitlab>(configService) {
-
     internal class ReconcilePrecondition : DependentIngress.ReconcilePrecondition<Gitlab>()
-
-    internal class Discriminator :
-        ResourceIDMatcherDiscriminator<Ingress, Gitlab>({ ResourceID(it.ingressName, it.namespace) })
 
     override fun desired(primary: Gitlab, context: Context<Gitlab>) = ingress {
         metadata {

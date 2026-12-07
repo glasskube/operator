@@ -26,21 +26,18 @@ import io.fabric8.kubernetes.api.model.Container
 import io.fabric8.kubernetes.api.model.HasMetadata
 import io.fabric8.kubernetes.api.model.batch.v1.CronJob
 import io.javaoperatorsdk.operator.api.reconciler.Context
-import io.javaoperatorsdk.operator.api.reconciler.ResourceIDMatcherDiscriminator
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.event.ResourceID
 
 abstract class DependentCloudStorageBackupCronJob<P> :
     CRUDKubernetesDependentResource<CronJob, P>(CronJob::class.java)
     where P : HasMetadata, P : ResourceWithBackups, P : ResourceWithCloudStorage {
-
     abstract class ReconcilePrecondition<P> :
         CompositeAndCondition<CronJob, P>(CloudStorageNotNullCondition(), BackupSpecNotNullCondition())
         where P : HasMetadata, P : ResourceWithCloudStorage, P : ResourceWithBackups
 
-    abstract class Discriminator<P> :
-        ResourceIDMatcherDiscriminator<CronJob, P>({ ResourceID(it.backupResourceName, it.namespace) })
-        where P : HasMetadata, P : ResourceWithCloudStorage
+    override fun targetSecondaryResourceID(primary: P, context: Context<P>) =
+        ResourceID(primary.backupResourceName, primary.namespace)
 
     override fun desired(primary: P, context: Context<P>) = CronJob().apply {
         metadata {

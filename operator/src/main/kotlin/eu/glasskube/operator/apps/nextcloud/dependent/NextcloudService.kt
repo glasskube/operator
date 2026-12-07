@@ -11,23 +11,14 @@ import eu.glasskube.operator.apps.nextcloud.genericResourceName
 import eu.glasskube.operator.apps.nextcloud.resourceLabelSelector
 import eu.glasskube.operator.apps.nextcloud.resourceLabels
 import io.fabric8.kubernetes.api.model.Service
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
-import io.javaoperatorsdk.operator.api.reconciler.ResourceIDMatcherDiscriminator
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
-import io.javaoperatorsdk.operator.processing.event.ResourceID
 
 // TODO: Add support for FastCGI without nginx proxy if Ingress controller supports it
-@KubernetesDependent(
-    labelSelector = NextcloudReconciler.SELECTOR,
-    resourceDiscriminator = NextcloudService.Discriminator::class
-)
+@KubernetesDependent(informer = Informer(labelSelector = NextcloudReconciler.SELECTOR))
 class NextcloudService : CRUDKubernetesDependentResource<Service, Nextcloud>(Service::class.java) {
-
-    internal class Discriminator : ResourceIDMatcherDiscriminator<Service, Nextcloud>({
-        ResourceID(it.genericResourceName, it.namespace)
-    })
-
     override fun desired(primary: Nextcloud, context: Context<Nextcloud>) = service {
         metadata {
             name(primary.genericResourceName)
