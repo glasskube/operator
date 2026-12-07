@@ -1,6 +1,5 @@
 package eu.glasskube.operator.webhook
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import eu.glasskube.kubernetes.api.model.loggingId
 import eu.glasskube.operator.apps.common.database.HasReadyStatus
 import eu.glasskube.operator.exception.WebhookException
@@ -12,6 +11,7 @@ import io.javaoperatorsdk.operator.api.reconciler.UpdateControl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.internal.closeQuietly
+import tools.jackson.databind.ObjectMapper
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 

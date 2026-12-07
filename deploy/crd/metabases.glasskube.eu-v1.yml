@@ -36,6 +36,7 @@ spec:
                         nullable: true
                         type: string
                       port:
+                        format: "int32"
                         nullable: true
                         type: integer
                       region:
@@ -120,6 +121,7 @@ spec:
                     default: false
                     type: boolean
                   instances:
+                    format: "int32"
                     minimum: 1.0
                     type: integer
                   resources:
@@ -162,6 +164,7 @@ spec:
                 default: true
                 type: boolean
               replicas:
+                format: "int32"
                 type: integer
               resources:
                 properties:
@@ -202,6 +205,7 @@ spec:
                   host:
                     type: string
                   port:
+                    format: "int32"
                     type: integer
                   tlsEnabled:
                     type: boolean
@@ -221,6 +225,7 @@ spec:
               postgresReady:
                 type: boolean
               readyReplicas:
+                format: "int32"
                 type: integer
             type: object
         type: object
