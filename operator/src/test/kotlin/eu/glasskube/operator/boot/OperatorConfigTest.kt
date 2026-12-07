@@ -1,5 +1,6 @@
 package eu.glasskube.operator.boot
 
+import eu.glasskube.operator.apps.gitea.Gitea
 import eu.glasskube.operator.apps.gitea.GiteaReconciler
 import eu.glasskube.operator.apps.gitlab.GitlabReconciler
 import eu.glasskube.operator.apps.gitlab.runner.GitlabRunnerReconciler
@@ -45,6 +46,32 @@ class OperatorConfigTest {
         val clone = serialization.clone(bucket)
 
         assertEquals(fieldsV1.additionalProperties, clone.metadata.managedFields.single().fieldsV1.additionalProperties)
+    }
+
+    @Test
+    fun `resources are deserialized with Kotlin defaults`() {
+        val gitea = serialization.unmarshal(
+            """
+            apiVersion: glasskube.eu/v1alpha1
+            kind: Gitea
+            metadata:
+              name: gitea
+            spec:
+              host: git.example.com
+              registrationEnabled: null
+              smtp:
+                host: smtp.example.com
+                fromAddress: git@example.com
+                authSecret:
+                  name: smtp
+            """.trimIndent(),
+            Gitea::class.java
+        )
+
+        assertEquals("git.example.com", gitea.spec.sshHost)
+        assertEquals(1, gitea.spec.replicas)
+        assertEquals(false, gitea.spec.registrationEnabled)
+        assertEquals(587, gitea.spec.smtp?.port)
     }
 
     @Test

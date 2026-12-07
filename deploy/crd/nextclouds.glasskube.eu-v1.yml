@@ -91,6 +91,7 @@ spec:
                         nullable: true
                         type: "string"
                       port:
+                        format: "int32"
                         nullable: true
                         type: "integer"
                       region:
@@ -172,6 +173,7 @@ spec:
                     - "s3"
                     type: "object"
                   instances:
+                    format: "int32"
                     minimum: 1.0
                     type: "integer"
                   storage:
@@ -192,10 +194,13 @@ spec:
               server:
                 properties:
                   maxChildren:
+                    format: "int32"
                     type: "integer"
                   maxSpareServers:
+                    format: "int32"
                     type: "integer"
                   minSpareServers:
+                    format: "int32"
                     type: "integer"
                   resources:
                     nullable: true
@@ -225,6 +230,7 @@ spec:
                         type: "object"
                     type: "object"
                   startServers:
+                    format: "int32"
                     type: "integer"
                 type: "object"
               smtp:
@@ -240,6 +246,7 @@ spec:
                   host:
                     type: "string"
                   port:
+                    format: "int32"
                     type: "integer"
                   tlsEnabled:
                     type: "boolean"
@@ -276,6 +283,7 @@ spec:
                         nullable: true
                         type: "string"
                       port:
+                        format: "int32"
                         nullable: true
                         type: "integer"
                       region:
@@ -319,6 +327,7 @@ spec:
               postgresReady:
                 type: "boolean"
               readyReplicas:
+                format: "int32"
                 type: "integer"
               redisReady:
                 type: "boolean"

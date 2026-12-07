@@ -1,6 +1,5 @@
 package eu.glasskube.operator.config
 
-import com.fasterxml.jackson.core.type.TypeReference
 import eu.glasskube.kubernetes.api.model.configMap
 import eu.glasskube.kubernetes.api.model.metadata
 import eu.glasskube.kubernetes.client.getDefaultIngressClass
@@ -11,6 +10,7 @@ import io.fabric8.kubernetes.api.model.ConfigMap
 import io.fabric8.kubernetes.api.model.HasMetadata
 import io.fabric8.kubernetes.client.KubernetesClient
 import io.fabric8.kubernetes.client.dsl.Resource
+import tools.jackson.core.type.TypeReference
 
 class ConfigService(
     private val kubernetesClient: KubernetesClient,

@@ -1,7 +1,5 @@
 package eu.glasskube.operator.apps.matomo.dependent
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
 import eu.glasskube.kubernetes.api.model.metadata
 import eu.glasskube.kubernetes.api.model.namespace
 import eu.glasskube.kubernetes.api.model.secret
@@ -17,6 +15,8 @@ import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.module.kotlin.readValue
 
 @KubernetesDependent(informer = Informer(labelSelector = MatomoReconciler.SELECTOR))
 class MatomoConfigSecret(private val objectMapper: ObjectMapper) :
@@ -32,7 +32,8 @@ class MatomoConfigSecret(private val objectMapper: ObjectMapper) :
     }
 
     private fun getInstallJson(primary: Matomo, context: Context<Matomo>) = with(objectMapper) {
-        readValue<MatomoInstallConfig>(MatomoConfigMap::class.java.getResource("config.json")!!)
+        MatomoConfigMap::class.java.getResourceAsStream("config.json")!!
+            .use { readValue<MatomoInstallConfig>(it) }
             .apply {
                 val smtp = primary.spec.smtp
                 config.getValue("General").let { general ->

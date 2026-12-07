@@ -36,6 +36,7 @@ spec:
                         nullable: true
                         type: "string"
                       port:
+                        format: "int32"
                         nullable: true
                         type: "integer"
                       region:
@@ -68,6 +69,8 @@ spec:
                 type: "object"
               database:
                 properties:
+                  backups:
+                    type: "object"
                   storage:
                     properties:
                       size:
@@ -120,6 +123,7 @@ spec:
                   host:
                     type: "string"
                   port:
+                    format: "int32"
                     type: "integer"
                   tlsEnabled:
                     type: "boolean"
@@ -144,6 +148,7 @@ spec:
           status:
             properties:
               readyReplicas:
+                format: "int32"
                 type: "integer"
             type: "object"
         type: "object"
