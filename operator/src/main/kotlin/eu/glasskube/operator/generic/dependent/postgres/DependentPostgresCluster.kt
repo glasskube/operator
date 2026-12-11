@@ -75,7 +75,8 @@ abstract class DependentPostgresCluster<P>(
             ),
             backup = backupConfigurationProvider.getBackupConfiguration(primary, context),
             monitoring = MonitoringConfiguration(enablePodMonitor = true),
-            resources = primary.databaseResources
+            resources = primary.databaseResources,
+            enablePDB = primary.getSpec().database.enablePDB
         )
     }
 }
