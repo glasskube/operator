@@ -169,6 +169,9 @@ spec:
                     required:
                     - s3
                     type: object
+                  enablePDB:
+                    default: true
+                    type: boolean
                   instances:
                     minimum: 1.0
                     type: integer
