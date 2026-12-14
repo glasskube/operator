@@ -1,2 +1,3 @@
 [tools]
-java = "17"
+java = "25"
+kuttl = "0.29.0"

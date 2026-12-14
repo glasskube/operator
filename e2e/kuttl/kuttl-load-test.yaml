@@ -1,0 +1,7 @@
+apiVersion: kuttl.dev/v1
+kind: TestSuite
+testDirs:
+  - ./load
+timeout: 1800
+skipDelete: true
+namespace: default

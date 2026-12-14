@@ -1,0 +1,40 @@
+apiVersion: kuttl.dev/v1beta1
+kind: TestStep
+# kuttl does not track objects created by commands, so namespaces of a previous run are removed here
+delete:
+  - apiVersion: v1
+    kind: Namespace
+    labels:
+      e2e.glasskube.eu/load-test: gitea
+commands:
+  # The lowered memory request lets 25 instances fit on a single node with 12 GiB
+  - script: |
+      for i in $(seq -w 1 25); do
+        cat <<EOF
+      ---
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: gitea-load-$i
+        labels:
+          e2e.glasskube.eu/load-test: gitea
+      ---
+      apiVersion: glasskube.eu/v1alpha1
+      kind: Gitea
+      metadata:
+        name: gitea
+        namespace: gitea-load-$i
+      spec:
+        host: gitea-load-$i.minikube
+        ingress: false
+        resources:
+          requests:
+            memory: 128Mi
+          limits:
+            memory: 400Mi
+        database:
+          instances: 1
+        storage:
+          accessMode: ReadWriteOnce
+      EOF
+      done | kubectl apply -f -
