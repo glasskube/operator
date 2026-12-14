@@ -13,5 +13,5 @@ class GiteaPostgresCluster(configService: ConfigService) :
     DependentPostgresCluster<Gitea>(Gitea.Postgres, configService) {
     class ReadyPostCondition : PostgresReadyCondition<Gitea>()
     override val Gitea.defaultStorageSize get() = "20Gi"
-    override val Gitea.databaseMemory get() = Quantity("192", "Mi")
+    override val Gitea.defaultDatabaseMemory get() = Quantity("192", "Mi")
 }

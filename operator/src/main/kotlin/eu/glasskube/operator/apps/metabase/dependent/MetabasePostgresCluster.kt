@@ -14,5 +14,5 @@ class MetabasePostgresCluster(configService: ConfigService) :
     class ReadyPostCondition : PostgresReadyCondition<Metabase>()
 
     override val Metabase.defaultStorageSize get() = "5Gi"
-    override val Metabase.databaseMemory get() = Quantity("256", "Mi")
+    override val Metabase.defaultDatabaseMemory get() = Quantity("256", "Mi")
 }
