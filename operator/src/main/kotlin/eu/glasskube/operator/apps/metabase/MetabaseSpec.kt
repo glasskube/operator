@@ -23,8 +23,8 @@ data class MetabaseSpec(
     val smtp: MetabaseSmtp? = null,
     val resources: ResourceRequirements = ResourceRequirements(
         null,
-        mapOf("memory" to Quantity("800", "Mi")),
-        mapOf("memory" to Quantity("700", "Mi"))
+        mapOf("memory" to Quantity("1200", "Mi")),
+        mapOf("memory" to Quantity("1", "Gi"))
     ),
     @field:Pattern(Patterns.SEMVER)
     val version: String = "0.47.1",
