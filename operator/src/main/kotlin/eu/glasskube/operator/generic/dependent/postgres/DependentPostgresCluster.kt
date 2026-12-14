@@ -55,14 +55,10 @@ abstract class DependentPostgresCluster<P>(
         )
 
     private fun P.getWalStorage(context: Context<P>): StorageConfiguration? =
-        if (shouldHaveWalStorage(getSecondaryResource(this, context).getOrNull())) {
-            StorageConfiguration(
-                storageClass = getSpec().database.storage?.storageClass ?: defaultStorageClass,
-                size = WAL_STORAGE_SIZE
-            )
-        } else {
-            null
-        }
+        walStorageFor(
+            getSecondaryResource(this, context).getOrNull(),
+            getSpec().database.storage?.storageClass ?: defaultStorageClass
+        )
 
     override fun desired(primary: P, context: Context<P>) = postgresCluster {
         metadata {
@@ -94,13 +90,19 @@ abstract class DependentPostgresCluster<P>(
 
     companion object {
         private const val MINIO_BACKUP_RETENTION_POLICY = "14d"
-        private const val WAL_STORAGE_SIZE = "5Gi"
     }
 }
+
+private const val WAL_STORAGE_SIZE = "5Gi"
 
 /**
  * Only new clusters get a dedicated WAL volume.
  * CNPG can't remove it again once added, and adding it to an existing cluster restarts all instances.
+ * An existing WAL volume is kept as is, because CNPG rejects shrinking it.
  */
-internal fun shouldHaveWalStorage(existing: PostgresCluster?) =
-    existing == null || existing.spec?.walStorage != null
+internal fun walStorageFor(existing: PostgresCluster?, storageClass: String?): StorageConfiguration? =
+    if (existing == null) {
+        StorageConfiguration(storageClass = storageClass, size = WAL_STORAGE_SIZE)
+    } else {
+        existing.spec?.walStorage
+    }
