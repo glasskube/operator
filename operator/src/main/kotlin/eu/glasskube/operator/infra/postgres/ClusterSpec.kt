@@ -40,5 +40,6 @@ data class ClusterSpec(
     val backup: BackupConfiguration? = null,
     val logLevel: LogLevel? = null,
     val monitoring: MonitoringConfiguration? = null,
-    val resources: ResourceRequirements? = null
+    val resources: ResourceRequirements? = null,
+    val enablePDB: Boolean? = null
 )
