@@ -9,6 +9,6 @@ data class PostgresDatabaseSpec(
     val instances: Int = 2,
     override val backups: PostgresBackupsSpec? = null,
     override val storage: PostgresStorageSpec? = null,
-    @field:Default("true")
-    val enablePDB: Boolean = true
+    @field:Default("false")
+    val enablePDB: Boolean = false
 ) : DatabaseSpec
