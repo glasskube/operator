@@ -1,0 +1,26 @@
+apiVersion: glasskube.eu/v1alpha1
+kind: Gitlab
+metadata:
+  name: gitlab
+spec:
+  host: gitlab.minikube
+  database:
+    instances: 1
+  # GitLab is OOM killed during its first start with the default limit of 3Gi
+  resources:
+    limits:
+      memory: 4Gi
+    requests:
+      cpu: 100m
+      memory: 2Gi
+
+---
+apiVersion: glasskube.eu/v1alpha1
+kind: GitlabRunner
+metadata:
+  name: gitlab
+spec:
+  # Not a valid token, so the runner is created but cannot register
+  token: glrt-e2e
+  gitlab:
+    name: gitlab

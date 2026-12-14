@@ -1,0 +1,20 @@
+apiVersion: kuttl.dev/v1beta1
+kind: TestAssert
+timeout: 900
+
+---
+apiVersion: glasskube.eu/v1alpha1
+kind: Keycloak
+metadata:
+  name: keycloak
+status:
+  readyInstances: 1
+  postgresReady: true
+
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: keycloak-keycloak-db
+status:
+  readyInstances: 1

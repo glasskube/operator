@@ -1,0 +1,8 @@
+apiVersion: glasskube.eu/v1alpha1
+kind: Nextcloud
+metadata:
+  name: nextcloud
+spec:
+  host: nextcloud.minikube
+  database:
+    instances: 1
