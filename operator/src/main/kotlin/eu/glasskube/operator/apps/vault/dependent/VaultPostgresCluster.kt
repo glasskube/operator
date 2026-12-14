@@ -17,5 +17,5 @@ class VaultPostgresCluster(configService: ConfigService) :
     private val initSql by resourceProperty()
     override val Vault.initSql get() = this@VaultPostgresCluster.initSql
     override val Vault.defaultStorageSize get() = "10Gi"
-    override val Vault.databaseMemory: Quantity get() = Quantity("192", "Mi")
+    override val Vault.defaultDatabaseMemory: Quantity get() = Quantity("192", "Mi")
 }

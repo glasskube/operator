@@ -34,12 +34,12 @@ abstract class DependentPostgresCluster<P>(
     protected open val P.defaultStorageClass: String? get() = null
     protected open val P.databaseOwnerName: String? get() = null
     protected open val P.initSql: String? get() = null
-    protected open val P.databaseMemory: Quantity get() = Quantity("128", "Mi")
-    protected open val P.databaseResources: ResourceRequirements
+    protected open val P.defaultDatabaseMemory: Quantity get() = Quantity("128", "Mi")
+    protected open val P.defaultDatabaseResources: ResourceRequirements
         get() = ResourceRequirements(
             null,
-            mapOf("memory" to databaseMemory),
-            mapOf("memory" to databaseMemory)
+            mapOf("memory" to defaultDatabaseMemory),
+            mapOf("memory" to defaultDatabaseMemory)
         )
     protected open val backupBucketInfoProvider: MinioBucketInfoProvider<P> =
         SecondaryResourceMinioBucketInfoProvider.Default()
@@ -75,7 +75,7 @@ abstract class DependentPostgresCluster<P>(
             ),
             backup = backupConfigurationProvider.getBackupConfiguration(primary, context),
             monitoring = MonitoringConfiguration(enablePodMonitor = true),
-            resources = primary.databaseResources,
+            resources = primary.getSpec().database.resources ?: primary.defaultDatabaseResources,
             enablePDB = primary.getSpec().database.enablePDB
         )
     }
