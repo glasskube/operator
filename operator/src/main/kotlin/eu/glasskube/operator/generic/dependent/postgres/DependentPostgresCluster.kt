@@ -6,11 +6,7 @@ import eu.glasskube.operator.apps.common.database.ResourceWithDatabaseSpec
 import eu.glasskube.operator.apps.common.database.postgres.PostgresDatabaseSpec
 import eu.glasskube.operator.config.ConfigService
 import eu.glasskube.operator.generic.dependent.postgres.backup.BackupSpecBackupConfigurationProvider
-import eu.glasskube.operator.generic.dependent.postgres.backup.ChainingBackupConfigurationProvider
-import eu.glasskube.operator.generic.dependent.postgres.backup.MinioBucketBackupConfigurationProvider
 import eu.glasskube.operator.generic.dependent.postgres.backup.PostgresBackupConfigurationProvider
-import eu.glasskube.operator.generic.dependent.postgres.backup.bucketinfo.MinioBucketInfoProvider
-import eu.glasskube.operator.generic.dependent.postgres.backup.bucketinfo.SecondaryResourceMinioBucketInfoProvider
 import eu.glasskube.operator.infra.postgres.BootstrapConfiguration
 import eu.glasskube.operator.infra.postgres.BootstrapInitDB
 import eu.glasskube.operator.infra.postgres.ClusterSpec
@@ -41,17 +37,9 @@ abstract class DependentPostgresCluster<P>(
             mapOf("memory" to defaultDatabaseMemory),
             mapOf("memory" to defaultDatabaseMemory)
         )
-    protected open val backupBucketInfoProvider: MinioBucketInfoProvider<P> =
-        SecondaryResourceMinioBucketInfoProvider.Default()
-    protected open val P.defaultBackupRetentionPolicy: String? get() = null
+    protected open val P.defaultBackupRetentionPolicy: String get() = "14d"
     protected open val backupConfigurationProvider: PostgresBackupConfigurationProvider<P> =
-        ChainingBackupConfigurationProvider(
-            BackupSpecBackupConfigurationProvider { defaultBackupRetentionPolicy },
-            MinioBucketBackupConfigurationProvider(
-                { primary, context -> backupBucketInfoProvider.getMinioBucketInfo(primary, context) },
-                { defaultBackupRetentionPolicy }
-            )
-        )
+        BackupSpecBackupConfigurationProvider { defaultBackupRetentionPolicy }
 
     override fun desired(primary: P, context: Context<P>) = postgresCluster {
         metadata {

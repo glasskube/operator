@@ -50,7 +50,6 @@ function install_helm_charts {
   NS_PROMETHEUS="kube-prometheus-stack"
   NS_MARIADB="mariadb-system"
   NS_CNPG="cnpg-system"
-  NS_MINIO="glasskube-system"
   NS_OVERRIDE=$1
 
   if [ -n "$NS_OVERRIDE" ]; then
@@ -58,7 +57,6 @@ function install_helm_charts {
     NS_PROMETHEUS="$NS_OVERRIDE"
     NS_MARIADB="$NS_OVERRIDE"
     NS_CNPG="$NS_OVERRIDE"
-    NS_MINIO="$NS_OVERRIDE"
   fi
 
   helm upgrade --install cert-manager oci://quay.io/jetstack/charts/cert-manager \
@@ -110,20 +108,6 @@ function install_helm_charts {
 
   helm upgrade --install cnpg oci://ghcr.io/cloudnative-pg/charts/cloudnative-pg \
     --namespace "$NS_CNPG" --create-namespace
-
-  local MINIO_ARGS=(
-    "--set" "replicas=1" "--set" "persistence.size=20Gi"
-    "--set" "mode=standalone" "--set" "DeploymentUpdate.type=Recreate"
-    "--set" "resources.requests.memory=256Mi"
-    "--set" "image.repository=ghcr.io/coollabsio/minio" "--set" "image.tag=RELEASE.2025-10-15T17-29-55Z"
-    "--set" "mcImage.repository=ghcr.io/glasskube/minio/mc" "--set" "mcImage.tag=RELEASE.2024-11-21T17-21-54Z"
-  )
-  if [ -n "$CLUSTER_DNS_NAME" ]; then
-    local MINIO_ARGS+=("--set" "clusterDomain=$CLUSTER_DNS_NAME")
-  fi
-  helm upgrade --install glasskube-minio oci://ghcr.io/glasskube/charts/minio:5.4.0 \
-    --namespace "$NS_MINIO" --create-namespace \
-    "${MINIO_ARGS[@]}"
 }
 
 function mk_temp_kustomization {

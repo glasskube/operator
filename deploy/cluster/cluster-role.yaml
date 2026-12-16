@@ -21,12 +21,6 @@ rules:
       - create
       - delete
   - apiGroups:
-      - glasskube.eu
-    resources:
-      - miniobuckets
-    verbs:
-      - create
-  - apiGroups:
       - apps
     resources:
       - deployments

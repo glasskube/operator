@@ -73,7 +73,6 @@ Running it without `-v` installs only the dependencies.
 | [cert-manager](https://cert-manager.io/)                                 | all tools (optional) | TLS certificates for the *Ingress* resources it creates. Without cert-manager, the operator's *Ingress* annotations are ignored. |
 | [Prometheus Operator](https://prometheus-operator.dev/)                  | all tools            | *ServiceMonitor* and *PodMonitor* resources                                                                |
 | [CloudnativePG](https://cloudnative-pg.io/)                              | all tools            | PostgreSQL instances                                                                                       |
-| [MinIO](https://min.io/)                                                 | all tools            | Storage for database WALs and backups. **Deprecated**, see [#715](https://github.com/glasskube/operator/issues/715).                                                                      |
 | [MariaDB Operator](https://github.com/mariadb-operator/mariadb-operator) | Matomo               | MariaDB instances                                                                                          |
 
 ## Settings

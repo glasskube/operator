@@ -11,7 +11,6 @@ import eu.glasskube.operator.apps.common.database.ResourceWithDatabaseSpec
 import eu.glasskube.operator.apps.common.database.postgres.PostgresDatabaseSpec
 import eu.glasskube.operator.apps.common.ingress.ResourceWithIngress
 import eu.glasskube.operator.apps.nextcloud.Nextcloud.Postgres.postgresClusterLabelSelector
-import eu.glasskube.operator.apps.nextcloud.Nextcloud.Postgres.postgresClusterName
 import eu.glasskube.operator.apps.nextcloud.Nextcloud.Postgres.postgresDatabaseName
 import eu.glasskube.operator.apps.nextcloud.Nextcloud.Postgres.postgresHostName
 import eu.glasskube.operator.apps.nextcloud.Nextcloud.Postgres.postgresSecretName
@@ -94,7 +93,6 @@ internal val Nextcloud.cronName get() = "$genericResourceName-cron"
 internal val Nextcloud.volumeName get() = "$genericResourceName-data"
 internal val Nextcloud.configName get() = "$genericResourceName-config"
 internal val Nextcloud.tlsSecretName get() = "$genericResourceName-tls"
-internal val Nextcloud.databaseBackupBucketName get() = "$postgresClusterName-backup"
 internal val Nextcloud.officeName get() = "$genericResourceName-${Nextcloud.OFFICE_NAME}"
 internal val Nextcloud.officeTlsSecretName get() = "$officeName-tls"
 
