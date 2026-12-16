@@ -82,6 +82,7 @@ abstract class DependentCloudStorageBackupCronJob<P> :
                                         envVar("SRC_BUCKET", source.bucket)
                                         envVar("DST_REMOTE", DESTINATION_REMOTE_NAME)
                                         envVar("DST_BUCKET", backups.s3.bucket)
+                                        envVar("DST_DIR", DESTINATION_DIR)
                                         envVar("BACKUP_TTL", backups.ttlInSeconds.toString())
                                     }
                                     defaultVolumeMounts()
@@ -145,6 +146,9 @@ abstract class DependentCloudStorageBackupCronJob<P> :
         private const val IMAGE = "ghcr.io/glasskube/cloud-storage-backup:v0.2.1"
         private const val SOURCE_REMOTE_NAME = "src"
         private const val DESTINATION_REMOTE_NAME = "dst"
+
+        // Must stay under a top-level folder Velero allows in a prefix-less BackupStorageLocation.
+        private const val DESTINATION_DIR = "plugins/glasskube-cloud-storage-backup"
         private val log = logger()
     }
 }
