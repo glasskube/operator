@@ -126,7 +126,7 @@ spec:
                     type: "object"
                   enablePDB:
                     default: false
-                    type: boolean
+                    type: "boolean"
                   instances:
                     minimum: 1.0
                     type: "integer"
@@ -136,24 +136,26 @@ spec:
                         items:
                           properties:
                             name:
-                              type: string
-                          type: object
-                        type: array
+                              type: "string"
+                            request:
+                              type: "string"
+                          type: "object"
+                        type: "array"
                       limits:
                         additionalProperties:
                           anyOf:
-                          - type: integer
-                          - type: string
+                          - type: "integer"
+                          - type: "string"
                           x-kubernetes-int-or-string: true
-                        type: object
+                        type: "object"
                       requests:
                         additionalProperties:
                           anyOf:
-                          - type: integer
-                          - type: string
+                          - type: "integer"
+                          - type: "string"
                           x-kubernetes-int-or-string: true
-                        type: object
-                    type: object
+                        type: "object"
+                    type: "object"
                   storage:
                     properties:
                       size:
