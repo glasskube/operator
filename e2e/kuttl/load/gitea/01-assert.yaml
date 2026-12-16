@@ -1,0 +1,17 @@
+apiVersion: kuttl.dev/v1beta1
+kind: TestAssert
+timeout: 300
+commands:
+  - script: |
+      for i in $(seq -w 1 25); do
+        kubectl exec --namespace "gitea-load-$i" deployment/gitea-gitea --container gitea -- \
+          curl --fail --silent --show-error --max-time 5 --output /dev/null http://gitea-gitea-http:3000/api/healthz ||
+          exit 1
+      done
+  # memory.peak covers the whole lifetime of the operator container, not only this test
+  - script: |
+      reason=$(kubectl get pods --namespace glasskube-system --selector app=glasskube-operator \
+        --output jsonpath='{.items[0].status.containerStatuses[0].lastState.terminated.reason}')
+      peak=$(kubectl exec --namespace glasskube-system deployment/glasskube-operator -- cat /sys/fs/cgroup/memory.peak)
+      echo "Operator memory peak: $((peak / 1048576)) MiB"
+      test "$reason" != OOMKilled

@@ -1,0 +1,53 @@
+apiVersion: kuttl.dev/v1beta1
+kind: TestAssert
+# Bootstrapping the Postgres cluster takes longer than the suite's default timeout
+timeout: 600
+
+---
+apiVersion: glasskube.eu/v1alpha1
+kind: Gitea
+metadata:
+  name: gitea
+status:
+  readyReplicas: 1
+  redisReady: true
+  postgresReady: true
+
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: gitea-gitea-db
+spec:
+  instances: 1
+  walStorage:
+    size: 5Gi
+status:
+  instances: 1
+  readyInstances: 1
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gitea-gitea-redis
+  labels:
+    app.kubernetes.io/managed-by: glasskube-operator
+    app.kubernetes.io/part-of: gitea
+status:
+  availableReplicas: 1
+  readyReplicas: 1
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gitea-gitea
+  labels:
+    app.kubernetes.io/managed-by: glasskube-operator
+    app.kubernetes.io/part-of: gitea
+status:
+  availableReplicas: 1
+  readyReplicas: 1
+  replicas: 1
+  updatedReplicas: 1

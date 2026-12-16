@@ -1,0 +1,15 @@
+apiVersion: kuttl.dev/v1beta1
+kind: TestAssert
+commands:
+  - script: |
+      ready=$(kubectl get giteas --all-namespaces \
+        --output jsonpath='{range .items[*]}{.metadata.namespace} {.status.readyReplicas} {.status.redisReady} {.status.postgresReady}{"\n"}{end}' |
+        grep -c '^gitea-load-[0-9]* 1 true true$')
+      echo "$ready/25 Gitea instances ready"
+      test "$ready" -eq 25
+collectors:
+  - command: kubectl get giteas --all-namespaces
+  - type: pod
+    namespace: glasskube-system
+    selector: app=glasskube-operator
+    tail: 100

@@ -1,4 +1,4 @@
-FROM eclipse-temurin:17-jre-noble
+FROM eclipse-temurin:25-jre-noble
 
 COPY operator/build/install/operator/lib /opt/operator/lib
 COPY operator/build/install/operator/bin /opt/operator/bin

@@ -1,0 +1,9 @@
+apiVersion: kuttl.dev/v1beta1
+kind: TestAssert
+timeout: 300
+commands:
+  # The Deployment has no readiness probe, so check that Gitea answers through its Service
+  # and can reach Postgres and Redis.
+  - script: >-
+      kubectl exec --namespace "$NAMESPACE" deployment/gitea-gitea --container gitea --
+      curl --fail --silent --show-error --max-time 5 http://gitea-gitea-http:3000/api/healthz
