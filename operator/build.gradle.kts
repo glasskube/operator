@@ -104,6 +104,7 @@ tasks.register("generateCrd") {
             .withFilesToScan(existingClassesDirs)
         CRDGenerator()
             .customResourceClasses(collector.findCustomResourceClasses())
+            .withMinQuotes(true)
             .inOutputDir(outputDir)
             .generate()
     }
