@@ -1,0 +1,9 @@
+apiVersion: glasskube.eu/v1alpha1
+kind: Vault
+metadata:
+  name: vault
+spec:
+  host: vault.minikube
+  replicas: 1
+  database:
+    instances: 1

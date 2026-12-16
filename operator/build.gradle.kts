@@ -53,7 +53,16 @@ dependencies {
 
 application {
     mainClass.set("eu.glasskube.operator.OperatorApplicationKt")
-    applicationDefaultJvmArgs = listOf("-XX:MaxRAMPercentage=50")
+    applicationDefaultJvmArgs = listOf(
+        "-XX:MaxRAMPercentage=50",
+        "-XX:+UseSerialGC",
+        "-XX:+UseCompactObjectHeaders",
+        "-XX:TieredStopAtLevel=1",
+        "-XX:ReservedCodeCacheSize=64m",
+        "-Xss512k",
+        "-XX:MinHeapFreeRatio=10",
+        "-XX:MaxHeapFreeRatio=30"
+    )
 }
 
 java {

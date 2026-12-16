@@ -1,0 +1,20 @@
+apiVersion: kuttl.dev/v1beta1
+kind: TestAssert
+timeout: 900
+
+---
+apiVersion: glasskube.eu/v1alpha1
+kind: Vault
+metadata:
+  name: vault
+status:
+  postgresReady: true
+
+---
+# Vault stays sealed until it is initialized, so its pods never become ready here
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: vault-vault
+status:
+  currentReplicas: 1

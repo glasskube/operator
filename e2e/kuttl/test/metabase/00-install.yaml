@@ -1,0 +1,8 @@
+apiVersion: glasskube.eu/v1alpha1
+kind: Metabase
+metadata:
+  name: metabase
+spec:
+  host: metabase.minikube
+  database:
+    instances: 1

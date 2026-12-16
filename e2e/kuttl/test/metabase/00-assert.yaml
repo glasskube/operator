@@ -1,0 +1,12 @@
+apiVersion: kuttl.dev/v1beta1
+kind: TestAssert
+timeout: 900
+
+---
+apiVersion: glasskube.eu/v1alpha1
+kind: Metabase
+metadata:
+  name: metabase
+status:
+  readyReplicas: 1
+  postgresReady: true

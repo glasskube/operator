@@ -1,0 +1,27 @@
+apiVersion: kuttl.dev/v1beta1
+kind: TestAssert
+# GitLab needs several minutes to start
+timeout: 1500
+
+---
+apiVersion: glasskube.eu/v1alpha1
+kind: Gitlab
+metadata:
+  name: gitlab
+status:
+  readyReplicas: 1
+  postgresReady: true
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gitlab-runner-gitlab
+  labels:
+    app.kubernetes.io/managed-by: glasskube-operator
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gitlab-runner-gitlab-template
