@@ -7,7 +7,6 @@ import eu.glasskube.operator.api.reconciler.getSecondaryResource
 import eu.glasskube.operator.api.reconciler.informerEventSource
 import eu.glasskube.operator.apps.vault.dependent.VaultConfigMap
 import eu.glasskube.operator.apps.vault.dependent.VaultIngress
-import eu.glasskube.operator.apps.vault.dependent.VaultMinioBucket
 import eu.glasskube.operator.apps.vault.dependent.VaultPostgresBackup
 import eu.glasskube.operator.apps.vault.dependent.VaultPostgresCluster
 import eu.glasskube.operator.apps.vault.dependent.VaultService
@@ -37,11 +36,6 @@ import kotlin.jvm.optionals.getOrDefault
 @ControllerConfiguration(
     dependents = [
         Dependent(type = VaultConfigMap::class, name = "VaultConfigMap"),
-        Dependent(
-            type = VaultMinioBucket::class,
-            name = "VaultMinioBucket",
-            reconcilePrecondition = VaultMinioBucket.ReconcilePrecondition::class
-        ),
         Dependent(
             type = VaultIngress::class,
             name = "VaultIngress",

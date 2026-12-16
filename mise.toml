@@ -1,5 +1,2 @@
 [tools]
 java = "17"
-
-[env]
-MINIO_HOST_NAME="localhost"

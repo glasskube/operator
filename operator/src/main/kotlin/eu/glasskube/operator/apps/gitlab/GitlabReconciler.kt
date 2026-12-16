@@ -8,7 +8,6 @@ import eu.glasskube.operator.apps.gitlab.dependent.GitlabCloudStorageBackupCronJ
 import eu.glasskube.operator.apps.gitlab.dependent.GitlabConfigMap
 import eu.glasskube.operator.apps.gitlab.dependent.GitlabDeployment
 import eu.glasskube.operator.apps.gitlab.dependent.GitlabIngress
-import eu.glasskube.operator.apps.gitlab.dependent.GitlabMinioBucket
 import eu.glasskube.operator.apps.gitlab.dependent.GitlabPostgresBackup
 import eu.glasskube.operator.apps.gitlab.dependent.GitlabPostgresCluster
 import eu.glasskube.operator.apps.gitlab.dependent.GitlabRegistryIngress
@@ -36,11 +35,6 @@ import io.javaoperatorsdk.operator.api.reconciler.dependent.Dependent
 
 @ControllerConfiguration(
     dependents = [
-        Dependent(
-            type = GitlabMinioBucket::class,
-            name = "GitlabMinioBucket",
-            reconcilePrecondition = GitlabMinioBucket.ReconcilePrecondition::class
-        ),
         Dependent(type = GitlabConfigMap::class, name = "GitlabConfigMap"),
         Dependent(type = GitlabVolume::class, name = "GitlabVolume"),
         Dependent(

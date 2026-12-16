@@ -9,7 +9,6 @@ import eu.glasskube.operator.apps.gitea.dependent.GiteaDeployment
 import eu.glasskube.operator.apps.gitea.dependent.GiteaHttpService
 import eu.glasskube.operator.apps.gitea.dependent.GiteaIngress
 import eu.glasskube.operator.apps.gitea.dependent.GiteaIniConfigMap
-import eu.glasskube.operator.apps.gitea.dependent.GiteaMinioBucket
 import eu.glasskube.operator.apps.gitea.dependent.GiteaPostgresBackup
 import eu.glasskube.operator.apps.gitea.dependent.GiteaPostgresCluster
 import eu.glasskube.operator.apps.gitea.dependent.GiteaRedisDeployment
@@ -45,11 +44,6 @@ import io.javaoperatorsdk.operator.processing.event.source.informer.Mappers
             type = GiteaSecret::class,
             name = "GiteaSecret",
             useEventSourceWithName = GiteaReconciler.SECRET_EVENT_SOURCE
-        ),
-        Dependent(
-            type = GiteaMinioBucket::class,
-            name = "GiteaMinioBucket",
-            reconcilePrecondition = GiteaMinioBucket.ReconcilePrecondition::class
         ),
         Dependent(
             type = GiteaPostgresCluster::class,

@@ -9,7 +9,6 @@ import eu.glasskube.operator.apps.nextcloud.dependent.NextcloudConfigMap
 import eu.glasskube.operator.apps.nextcloud.dependent.NextcloudCronJob
 import eu.glasskube.operator.apps.nextcloud.dependent.NextcloudDeployment
 import eu.glasskube.operator.apps.nextcloud.dependent.NextcloudIngress
-import eu.glasskube.operator.apps.nextcloud.dependent.NextcloudMinioBucket
 import eu.glasskube.operator.apps.nextcloud.dependent.NextcloudOfficeDeployment
 import eu.glasskube.operator.apps.nextcloud.dependent.NextcloudOfficeService
 import eu.glasskube.operator.apps.nextcloud.dependent.NextcloudPostgresBackup
@@ -44,11 +43,6 @@ import kotlin.jvm.optionals.getOrDefault
             type = NextcloudIngress::class,
             name = "NextcloudIngress",
             reconcilePrecondition = NextcloudIngress.ReconcilePrecondition::class
-        ),
-        Dependent(
-            type = NextcloudMinioBucket::class,
-            name = "NextcloudMinioBucket",
-            reconcilePrecondition = NextcloudMinioBucket.ReconcilePrecondition::class
         ),
         Dependent(
             type = NextcloudService::class,

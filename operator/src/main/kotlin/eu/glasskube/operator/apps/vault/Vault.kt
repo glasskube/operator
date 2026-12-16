@@ -51,5 +51,4 @@ internal val Vault.resourceLabelSelector
 internal val Vault.serviceName get() = genericResourceName
 internal val Vault.headlessServiceName get() = "$genericResourceName-headless"
 internal val Vault.tlsSecretName get() = "$genericResourceName-tls"
-internal val Vault.databaseBackupBucketName get() = "$genericResourceName-backup"
 internal val Vault.appImage get() = "hashicorp/${Vault.APP_NAME}:${spec.version}"

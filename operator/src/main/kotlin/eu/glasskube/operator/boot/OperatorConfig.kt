@@ -52,10 +52,8 @@ class OperatorConfig {
     @Bean(destroyMethod = "stop")
     fun operator(
         configurationServiceOverrider: Consumer<ConfigurationServiceOverrider>,
-        reconcilers: List<Reconciler<*>>,
-        minioBucketFinalizerCleanup: MinioBucketFinalizerCleanup
+        reconcilers: List<Reconciler<*>>
     ) = Operator(configurationServiceOverrider).apply {
-        minioBucketFinalizerCleanup.run()
         reconcilers.forEach {
             if (it !is HasRegistrationCondition || it.isRegistrationEnabled) {
                 registerForNamespaceOrCluster(it)

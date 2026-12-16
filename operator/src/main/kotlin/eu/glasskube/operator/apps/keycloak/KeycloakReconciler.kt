@@ -8,7 +8,6 @@ import eu.glasskube.operator.apps.keycloak.dependent.KeycloakDeployment
 import eu.glasskube.operator.apps.keycloak.dependent.KeycloakDiscoveryService
 import eu.glasskube.operator.apps.keycloak.dependent.KeycloakIngress
 import eu.glasskube.operator.apps.keycloak.dependent.KeycloakPostgresBackup
-import eu.glasskube.operator.apps.keycloak.dependent.KeycloakPostgresBackupBucket
 import eu.glasskube.operator.apps.keycloak.dependent.KeycloakPostgresCluster
 import eu.glasskube.operator.apps.keycloak.dependent.KeycloakService
 import eu.glasskube.operator.apps.keycloak.dependent.KeycloakVeleroBackupStorageLocation
@@ -29,11 +28,6 @@ import kotlin.jvm.optionals.getOrDefault
 
 @ControllerConfiguration(
     dependents = [
-        Dependent(
-            type = KeycloakPostgresBackupBucket::class,
-            name = "KeycloakPostgresBackupBucket",
-            reconcilePrecondition = KeycloakPostgresBackupBucket.ReconcilePrecondition::class
-        ),
         Dependent(
             type = KeycloakPostgresCluster::class,
             name = "KeycloakPostgresCluster",

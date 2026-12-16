@@ -8,7 +8,6 @@ import eu.glasskube.operator.apps.metabase.dependent.MetabaseConfigMap
 import eu.glasskube.operator.apps.metabase.dependent.MetabaseDeployment
 import eu.glasskube.operator.apps.metabase.dependent.MetabaseHttpService
 import eu.glasskube.operator.apps.metabase.dependent.MetabaseIngress
-import eu.glasskube.operator.apps.metabase.dependent.MetabaseMinioBucket
 import eu.glasskube.operator.apps.metabase.dependent.MetabasePostgresBackup
 import eu.glasskube.operator.apps.metabase.dependent.MetabasePostgresCluster
 import eu.glasskube.operator.apps.metabase.dependent.MetabaseSecret
@@ -35,11 +34,6 @@ import io.javaoperatorsdk.operator.processing.event.source.informer.Mappers
             type = MetabaseSecret::class,
             name = "MetabaseSecret",
             useEventSourceWithName = MetabaseReconciler.SECRET_EVENT_SOURCE
-        ),
-        Dependent(
-            type = MetabaseMinioBucket::class,
-            name = "MetabaseMinioBucket",
-            reconcilePrecondition = MetabaseMinioBucket.ReconcilePrecondition::class
         ),
         Dependent(
             type = MetabasePostgresCluster::class,
