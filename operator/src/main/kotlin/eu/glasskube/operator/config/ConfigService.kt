@@ -11,10 +11,7 @@ import io.fabric8.kubernetes.api.model.ConfigMap
 import io.fabric8.kubernetes.api.model.HasMetadata
 import io.fabric8.kubernetes.client.KubernetesClient
 import io.fabric8.kubernetes.client.dsl.Resource
-import jakarta.annotation.PostConstruct
-import org.springframework.stereotype.Service
 
-@Service
 class ConfigService(
     private val kubernetesClient: KubernetesClient,
     private val labelSubstitutionService: LabelSubstitutionService
@@ -95,8 +92,7 @@ class ConfigService(
             object : TypeReference<Map<String, String>>() {}
         )
 
-    @PostConstruct
-    private fun initializeConfigIfNeed() {
+    fun initializeConfigIfNeeded() {
         if (!config.isReady) {
             kubernetesClient.resource(
                 configMap {
