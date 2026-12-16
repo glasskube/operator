@@ -38,12 +38,13 @@ import eu.glasskube.operator.config.ConfigService
 import eu.glasskube.utils.logger
 import io.fabric8.kubernetes.api.model.DeletionPropagation
 import io.fabric8.kubernetes.api.model.apps.Deployment
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
 import java.util.concurrent.TimeUnit
 
-@KubernetesDependent(labelSelector = MatomoReconciler.SELECTOR)
+@KubernetesDependent(informer = Informer(labelSelector = MatomoReconciler.SELECTOR))
 class MatomoDeployment(private val configService: ConfigService) :
     CRUDKubernetesDependentResource<Deployment, Matomo>(Deployment::class.java) {
 

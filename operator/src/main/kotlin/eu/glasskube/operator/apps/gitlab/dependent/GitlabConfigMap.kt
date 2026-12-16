@@ -13,11 +13,12 @@ import eu.glasskube.utils.logger
 import eu.glasskube.utils.resourceAsString
 import io.fabric8.kubernetes.api.model.ConfigMap
 import io.fabric8.kubernetes.api.model.apps.Deployment
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
 
-@KubernetesDependent(labelSelector = GitlabReconciler.SELECTOR)
+@KubernetesDependent(informer = Informer(labelSelector = GitlabReconciler.SELECTOR))
 class GitlabConfigMap : CRUDKubernetesDependentResource<ConfigMap, Gitlab>(ConfigMap::class.java) {
 
     private val gitlabOmnibusConfig: String

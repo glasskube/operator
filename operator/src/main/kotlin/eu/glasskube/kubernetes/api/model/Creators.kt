@@ -150,7 +150,7 @@ fun ResourceRequirementsBuilder.limits(cpu: Quantity? = null, memory: Quantity? 
 }
 
 fun ResourceRequirementsBuilder.claims(vararg claims: String) {
-    addAllToClaims(claims.map { ResourceClaim(it) })
+    addAllToClaims(claims.map { ResourceClaim().apply { name = it } })
 }
 
 inline fun Container.envFrom(block: (@KubernetesDslMarker MutableList<EnvFromSource>).() -> Unit) {
@@ -199,7 +199,13 @@ inline fun ConfigMapVolumeSource.items(block: (@KubernetesDslMarker MutableList<
 }
 
 fun MutableList<KeyToPath>.item(key: String, path: String, mode: Int? = null) {
-    add(KeyToPath(key, mode, path))
+    add(
+        KeyToPath().apply {
+            this.key = key
+            this.mode = mode
+            this.path = path
+        }
+    )
 }
 
 inline fun Container.volumeMounts(block: (@KubernetesDslMarker MutableList<VolumeMount>).() -> Unit) {

@@ -25,9 +25,8 @@ fun KubernetesClient.getDefaultIngressClass(): IngressClass? =
     ingressClasses().withLabel("ingressclass.kubernetes.io/is-default-class", "true").list().items
         .singleOrNull()
 
-fun <S, T : CustomResource<*, S>> T.patchOrUpdateStatus(desiredStatus: S): UpdateControl<T> =
+fun <S, T : CustomResource<*, S>> T.patchStatusIfChanged(desiredStatus: S): UpdateControl<T> =
     when (status) {
-        null -> UpdateControl.updateStatus(apply { status = desiredStatus })
         desiredStatus -> UpdateControl.noUpdate()
         else -> UpdateControl.patchStatus(apply { status = desiredStatus })
     }

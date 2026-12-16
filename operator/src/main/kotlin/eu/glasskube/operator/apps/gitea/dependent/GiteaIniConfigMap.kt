@@ -13,21 +13,13 @@ import eu.glasskube.operator.apps.gitea.resourceLabels
 import eu.glasskube.utils.decodeBase64
 import eu.glasskube.utils.logger
 import io.fabric8.kubernetes.api.model.ConfigMap
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
-import io.javaoperatorsdk.operator.api.reconciler.ResourceIDMatcherDiscriminator
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
-import io.javaoperatorsdk.operator.processing.event.ResourceID
 
-@KubernetesDependent(
-    labelSelector = GiteaReconciler.SELECTOR,
-    resourceDiscriminator = GiteaIniConfigMap.Discriminator::class
-)
+@KubernetesDependent(informer = Informer(labelSelector = GiteaReconciler.SELECTOR))
 class GiteaIniConfigMap : CRUDKubernetesDependentResource<ConfigMap, Gitea>(ConfigMap::class.java) {
-    internal class Discriminator : ResourceIDMatcherDiscriminator<ConfigMap, Gitea>({
-        ResourceID(it.iniConfigMapName, it.namespace)
-    })
-
     override fun desired(primary: Gitea, context: Context<Gitea>) = configMap {
         metadata {
             name(primary.iniConfigMapName)

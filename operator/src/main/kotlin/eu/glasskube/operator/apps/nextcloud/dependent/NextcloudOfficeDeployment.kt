@@ -13,6 +13,7 @@ import eu.glasskube.kubernetes.api.model.metadata
 import eu.glasskube.kubernetes.api.model.namespace
 import eu.glasskube.kubernetes.api.model.securityContext
 import eu.glasskube.kubernetes.api.model.spec
+import eu.glasskube.operator.api.reconciler.ResourceIDMatcherDiscriminator
 import eu.glasskube.operator.apps.nextcloud.Nextcloud
 import eu.glasskube.operator.apps.nextcloud.image
 import eu.glasskube.operator.apps.nextcloud.officeName
@@ -20,12 +21,11 @@ import eu.glasskube.operator.apps.nextcloud.officeResourceLabelSelector
 import eu.glasskube.operator.apps.nextcloud.officeResourceLabels
 import io.fabric8.kubernetes.api.model.apps.Deployment
 import io.javaoperatorsdk.operator.api.reconciler.Context
-import io.javaoperatorsdk.operator.api.reconciler.ResourceIDMatcherDiscriminator
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
 import io.javaoperatorsdk.operator.processing.event.ResourceID
 
-@KubernetesDependent(resourceDiscriminator = NextcloudOfficeDeployment.Discriminator::class)
+@KubernetesDependent
 class NextcloudOfficeDeployment : CRUDKubernetesDependentResource<Deployment, Nextcloud>(Deployment::class.java) {
 
     class ReconcilePrecondition : IsOfficeEnabledPrecondition<Deployment>()
@@ -33,6 +33,9 @@ class NextcloudOfficeDeployment : CRUDKubernetesDependentResource<Deployment, Ne
     internal class Discriminator : ResourceIDMatcherDiscriminator<Deployment, Nextcloud>({
         ResourceID(it.officeName, it.namespace)
     })
+
+    override fun targetSecondaryResourceID(primary: Nextcloud, context: Context<Nextcloud>) =
+        ResourceID(primary.officeName, primary.namespace)
 
     override fun desired(primary: Nextcloud, context: Context<Nextcloud>) = deployment {
         metadata {

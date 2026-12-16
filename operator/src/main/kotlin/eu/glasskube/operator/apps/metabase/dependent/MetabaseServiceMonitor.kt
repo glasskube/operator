@@ -11,12 +11,13 @@ import eu.glasskube.operator.infra.prometheus.servicemonitor.EndpointSpec
 import eu.glasskube.operator.infra.prometheus.servicemonitor.ServiceMonitor
 import eu.glasskube.operator.infra.prometheus.servicemonitor.ServiceMonitorSpec
 import eu.glasskube.operator.infra.prometheus.servicemonitor.serviceMonitor
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
 
 // https://www.metabase.com/docs/latest/installation-and-operation/observability-with-prometheus
-@KubernetesDependent(labelSelector = MetabaseReconciler.SELECTOR)
+@KubernetesDependent(informer = Informer(labelSelector = MetabaseReconciler.SELECTOR))
 class MetabaseServiceMonitor : CRUDKubernetesDependentResource<ServiceMonitor, Metabase>(ServiceMonitor::class.java) {
     override fun desired(primary: Metabase, context: Context<Metabase>) = serviceMonitor {
         metadata {

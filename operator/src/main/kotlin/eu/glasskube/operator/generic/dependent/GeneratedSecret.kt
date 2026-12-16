@@ -8,6 +8,7 @@ import io.fabric8.kubernetes.api.model.HasMetadata
 import io.fabric8.kubernetes.api.model.Secret
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
+import io.javaoperatorsdk.operator.processing.event.ResourceID
 import kotlin.jvm.optionals.getOrDefault
 import kotlin.jvm.optionals.getOrNull
 
@@ -18,6 +19,9 @@ abstract class GeneratedSecret<T : HasMetadata> : CRUDKubernetesDependentResourc
     open val T.generatedSecretNamespace: String get() = metadata.namespace
     open val T.generatedSecretData: Map<String, String>? get() = null
     open val generatedSecretType = "Opaque"
+
+    override fun targetSecondaryResourceID(primary: T, context: Context<T>) =
+        ResourceID(primary.generatedSecretName, primary.generatedSecretNamespace)
 
     override fun desired(primary: T, context: Context<T>) = secret {
         val existing = getSecondaryResource(primary, context)

@@ -11,11 +11,12 @@ import eu.glasskube.operator.apps.nextcloud.resourceLabels
 import eu.glasskube.operator.apps.nextcloud.volumeName
 import io.fabric8.kubernetes.api.model.PersistentVolumeClaim
 import io.fabric8.kubernetes.api.model.Quantity
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
 
-@KubernetesDependent(labelSelector = NextcloudReconciler.SELECTOR)
+@KubernetesDependent(informer = Informer(labelSelector = NextcloudReconciler.SELECTOR))
 class NextcloudVolume :
     CRUDKubernetesDependentResource<PersistentVolumeClaim, Nextcloud>(PersistentVolumeClaim::class.java) {
     override fun desired(primary: Nextcloud, context: Context<Nextcloud>) = persistentVolumeClaim {

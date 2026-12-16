@@ -17,6 +17,7 @@ import io.javaoperatorsdk.operator.RegisteredController
 import io.javaoperatorsdk.operator.api.config.ControllerConfigurationOverrider
 import io.javaoperatorsdk.operator.api.reconciler.Constants
 import io.javaoperatorsdk.operator.api.reconciler.Reconciler
+import java.time.Duration
 
 object OperatorConfig {
     private val log = logger()
@@ -39,6 +40,10 @@ object OperatorConfig {
     ) = Operator {
         it.withKubernetesClient(kubernetesClient)
         it.withDependentResourceFactory(dependentResourceFactory)
+        // Patching with SSA would make the operator own all fields of the primary resources
+        it.withUseSSAToPatchPrimaryResource(false)
+        // Must stay below the pod's terminationGracePeriodSeconds (default 30s)
+        it.withReconciliationTerminationTimeout(Duration.ofSeconds(20))
     }.apply {
         reconcilers.forEach {
             if (it !is HasRegistrationCondition || it.isRegistrationEnabled) {

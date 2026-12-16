@@ -35,11 +35,12 @@ import eu.glasskube.utils.resourceProperty
 import io.fabric8.kubernetes.api.model.EnvVar
 import io.fabric8.kubernetes.api.model.VolumeMount
 import io.fabric8.kubernetes.api.model.apps.StatefulSet
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
 
-@KubernetesDependent(labelSelector = VaultReconciler.SELECTOR)
+@KubernetesDependent(informer = Informer(labelSelector = VaultReconciler.SELECTOR))
 class VaultStatefulSet(private val configService: ConfigService) :
     CRUDKubernetesDependentResource<StatefulSet, Vault>(StatefulSet::class.java) {
 

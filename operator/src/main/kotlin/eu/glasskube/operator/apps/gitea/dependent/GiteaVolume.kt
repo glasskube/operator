@@ -12,11 +12,12 @@ import eu.glasskube.operator.apps.gitea.resourceLabels
 import eu.glasskube.utils.logger
 import io.fabric8.kubernetes.api.model.PersistentVolumeClaim
 import io.fabric8.kubernetes.api.model.Quantity
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
 
-@KubernetesDependent(labelSelector = GiteaReconciler.SELECTOR)
+@KubernetesDependent(informer = Informer(labelSelector = GiteaReconciler.SELECTOR))
 class GiteaVolume : CRUDKubernetesDependentResource<PersistentVolumeClaim, Gitea>(PersistentVolumeClaim::class.java) {
 
     override fun desired(primary: Gitea, context: Context<Gitea>) = persistentVolumeClaim {

@@ -18,9 +18,9 @@ spec:
           spec:
             properties:
               adminSecret:
-                description: "Secret containing data of the admin user to create on\
-                  \ pod initialization. Expected keys are GITEA_ADMIN_USER, GITEA_ADMIN_EMAIL\
-                  \ and GITEA_ADMIN_PASSWORD"
+                description: Secret containing data of the admin user to create on
+                  pod initialization. Expected keys are GITEA_ADMIN_USER, GITEA_ADMIN_EMAIL
+                  and GITEA_ADMIN_PASSWORD
                 properties:
                   name:
                     type: string
@@ -137,6 +137,8 @@ spec:
                           properties:
                             name:
                               type: string
+                            request:
+                              type: string
                           type: object
                         type: array
                       limits:
@@ -177,6 +179,8 @@ spec:
                     items:
                       properties:
                         name:
+                          type: string
+                        request:
                           type: string
                       type: object
                     type: array

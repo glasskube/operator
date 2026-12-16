@@ -68,8 +68,6 @@ spec:
                 type: object
               database:
                 properties:
-                  backups:
-                    type: object
                   storage:
                     properties:
                       size:
@@ -89,6 +87,8 @@ spec:
                     items:
                       properties:
                         name:
+                          type: string
+                        request:
                           type: string
                       type: object
                     type: array

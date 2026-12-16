@@ -25,11 +25,12 @@ import eu.glasskube.operator.apps.matomo.databaseSecretName
 import eu.glasskube.operator.apps.matomo.resourceLabels
 import eu.glasskube.operator.apps.matomo.volumeName
 import io.fabric8.kubernetes.api.model.batch.v1.CronJob
+import io.javaoperatorsdk.operator.api.config.informer.Informer
 import io.javaoperatorsdk.operator.api.reconciler.Context
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.CRUDKubernetesDependentResource
 import io.javaoperatorsdk.operator.processing.dependent.kubernetes.KubernetesDependent
 
-@KubernetesDependent(labelSelector = MatomoReconciler.SELECTOR)
+@KubernetesDependent(informer = Informer(labelSelector = MatomoReconciler.SELECTOR))
 class MatomoCronJob : CRUDKubernetesDependentResource<CronJob, Matomo>(CronJob::class.java) {
     override fun desired(primary: Matomo, context: Context<Matomo>) = CronJob().apply {
         metadata {
