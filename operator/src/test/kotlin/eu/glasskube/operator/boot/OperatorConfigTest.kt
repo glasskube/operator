@@ -1,6 +1,6 @@
 package eu.glasskube.operator.boot
 
-import eu.glasskube.operator.infra.minio.MinioBucket
+import eu.glasskube.operator.infra.postgres.ScheduledBackup
 import io.fabric8.kubernetes.api.model.FieldsV1
 import io.fabric8.kubernetes.api.model.ManagedFieldsEntry
 import io.fabric8.kubernetes.api.model.ObjectMeta
@@ -16,15 +16,15 @@ class OperatorConfigTest {
         val fieldsV1 = FieldsV1().apply {
             setAdditionalProperty("f:metadata", mapOf("f:labels" to mapOf("f:app" to emptyMap<String, Any>())))
         }
-        val bucket = MinioBucket().apply {
+        val backup = ScheduledBackup().apply {
             metadata = ObjectMeta().apply {
-                name = "bucket"
+                name = "backup"
                 namespace = "default"
                 managedFields = listOf(ManagedFieldsEntry().apply { this.fieldsV1 = fieldsV1 })
             }
         }
 
-        val clone = serialization.clone(bucket)
+        val clone = serialization.clone(backup)
 
         assertEquals(fieldsV1.additionalProperties, clone.metadata.managedFields.single().fieldsV1.additionalProperties)
     }

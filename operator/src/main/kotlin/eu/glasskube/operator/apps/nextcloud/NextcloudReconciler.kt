@@ -9,7 +9,6 @@ import eu.glasskube.operator.apps.nextcloud.dependent.NextcloudConfigMap
 import eu.glasskube.operator.apps.nextcloud.dependent.NextcloudCronJob
 import eu.glasskube.operator.apps.nextcloud.dependent.NextcloudDeployment
 import eu.glasskube.operator.apps.nextcloud.dependent.NextcloudIngress
-import eu.glasskube.operator.apps.nextcloud.dependent.NextcloudMinioBucket
 import eu.glasskube.operator.apps.nextcloud.dependent.NextcloudOfficeDeployment
 import eu.glasskube.operator.apps.nextcloud.dependent.NextcloudOfficeService
 import eu.glasskube.operator.apps.nextcloud.dependent.NextcloudPostgresBackup
@@ -46,11 +45,6 @@ import kotlin.jvm.optionals.getOrDefault
             reconcilePrecondition = NextcloudIngress.ReconcilePrecondition::class
         ),
         Dependent(
-            type = NextcloudMinioBucket::class,
-            name = "NextcloudMinioBucket",
-            reconcilePrecondition = NextcloudMinioBucket.ReconcilePrecondition::class
-        ),
-        Dependent(
             type = NextcloudService::class,
             name = "NextcloudService",
             useEventSourceWithName = NextcloudReconciler.SERVICE_EVENT_SOURCE
@@ -63,7 +57,8 @@ import kotlin.jvm.optionals.getOrDefault
         Dependent(
             type = NextcloudPostgresBackup::class,
             name = "NextcloudPostgresBackup",
-            dependsOn = ["NextcloudPostgresCluster"]
+            dependsOn = ["NextcloudPostgresCluster"],
+            reconcilePrecondition = NextcloudPostgresBackup.ReconcilePrecondition::class
         ),
         Dependent(
             type = NextcloudDeployment::class,

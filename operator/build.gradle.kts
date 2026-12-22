@@ -17,7 +17,7 @@ group = "eu.glasskube.operator"
 val javaOperatorVersion: String by project
 val fabric8Version: String by project
 val bouncyCastleVersion: String by project
-val minioVersion: String by project
+val okhttpVersion: String by project
 
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter")
@@ -27,8 +27,7 @@ dependencies {
     implementation("io.javaoperatorsdk", "operator-framework", javaOperatorVersion)
     implementation("com.fasterxml.jackson.module", "jackson-module-kotlin")
     implementation("org.bouncycastle", "bcpkix-jdk15to18", bouncyCastleVersion)
-    implementation("io.minio", "minio", minioVersion)
-    implementation("io.minio", "minio-admin", minioVersion)
+    implementation("com.squareup.okhttp3", "okhttp", okhttpVersion)
     implementation("io.fabric8", "generator-annotations", fabric8Version)
     kapt("io.fabric8", "crd-generator-apt", fabric8Version)
 
