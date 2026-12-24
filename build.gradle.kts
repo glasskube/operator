@@ -7,7 +7,7 @@ subprojects {
 }
 
 plugins {
-    id("net.researchgate.release") version "3.2.0"
+    id("net.researchgate.release") version "4.0.0"
 }
 
 configure<ReleaseExtension> {
